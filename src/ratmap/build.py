@@ -1,7 +1,8 @@
 """Converters that turn published atlas releases into ratmap's atlas folder format.
 
 An atlas folder holds ``labels.nii.gz`` (int16 labels, RAS), ``structures.csv`` (id, name, acronym,
-parent, color) and ``atlas.json`` (metadata: title, citation, licence, brain_exclude selectors ...).
+parent, color), ``atlas.json`` (metadata: title, citation, licence, brain_exclude selectors ...) and,
+optionally, ``template.nii.gz`` (a greyscale MRI on the label grid, uint8, used as a figure underlay).
 
 Used by ``tools/build_atlases.py`` (bundled atlases) and by ``ratmap fetch`` (atlases downloaded on demand).
 """
@@ -17,7 +18,7 @@ import numpy as np
 
 from .atlas import Structure
 
-__all__ = ["mode_downsample", "write_atlas_folder", "whs_from_brainglobe"]
+__all__ = ["mode_downsample", "mean_downsample", "write_atlas_folder", "write_template", "whs_from_brainglobe"]
 
 
 def mode_downsample(labels: np.ndarray, f: int, min_fill: float = 0.5) -> np.ndarray:
@@ -50,10 +51,34 @@ def mode_downsample(labels: np.ndarray, f: int, min_fill: float = 0.5) -> np.nda
     return out
 
 
+def mean_downsample(vol: np.ndarray, f: int) -> np.ndarray:
+    """Block-mean downsampling of an intensity volume by an integer factor (float32)."""
+    v = np.asarray(vol, dtype=np.float32)
+    n = [s // f * f for s in v.shape]
+    v = v[: n[0], : n[1], : n[2]]
+    return v.reshape(n[0] // f, f, n[1] // f, f, n[2] // f, f).mean(axis=(1, 3, 5))
+
+
+def write_template(out: str | Path, data: np.ndarray, affine: np.ndarray, mask: np.ndarray | None = None) -> Path:
+    """Write a greyscale template as uint8 (0.5th-99.5th percentile inside ``mask`` mapped to 0-255), RAS."""
+    out = Path(out)
+    d = np.asarray(data, dtype=np.float32)
+    sel = d[mask > 0] if mask is not None and np.any(mask) else d[d > 0]
+    lo, hi = np.percentile(sel, [0.5, 99.5]) if sel.size else (0.0, 1.0)
+    u8 = np.clip((d - lo) / max(hi - lo, 1e-9) * 255, 0, 255).round().astype(np.uint8)
+    img = nib.as_closest_canonical(nib.Nifti1Image(u8, affine))
+    hdr = nib.Nifti1Image(np.asarray(img.dataobj).astype(np.uint8), img.affine)
+    hdr.header.set_xyzt_units("mm")
+    hdr.set_qform(img.affine, 1)
+    hdr.set_sform(img.affine, 1)
+    nib.save(hdr, out)
+    return out
+
+
 def write_atlas_folder(out: str | Path, labels: np.ndarray, affine: np.ndarray, structures: dict[int, Structure],
-                       meta: dict) -> Path:
-    """Write labels (int16, RAS), structures.csv (only structures present or with present descendants)
-    and atlas.json."""
+                       meta: dict, template: np.ndarray | None = None) -> Path:
+    """Write labels (int16, RAS), structures.csv (only structures present or with present descendants),
+    atlas.json and, if given, ``template`` (greyscale image on the same grid as ``labels``) as template.nii.gz."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     img = nib.as_closest_canonical(nib.Nifti1Image(np.asarray(labels).astype(np.int16), affine))
@@ -81,6 +106,11 @@ def write_atlas_folder(out: str | Path, labels: np.ndarray, affine: np.ndarray, 
             s = structures[i]
             w.writerow([s.id, s.name, s.acronym, "" if s.parent is None or s.parent not in keep else s.parent, s.color or ""])
     meta = dict(meta)
+    if template is not None:
+        if np.shape(template) != np.shape(labels):
+            raise ValueError(f"template shape {np.shape(template)} differs from labels {np.shape(labels)}")
+        write_template(out / "template.nii.gz", template, affine, np.asarray(labels) > 0)
+        meta["template"] = "template.nii.gz"
     meta["shape"] = list(data.shape)
     meta["resolution_mm"] = [round(float(v), 6) for v in np.diag(img.affine)[:3]]
     (out / "atlas.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -163,7 +193,13 @@ def whs_from_brainglobe(src: str | Path, out: str | Path, factor: int = 3) -> Pa
     aff = np.eye(4)
     aff[:3, :3] = M
     aff[:3, 3] = -M @ ((np.array(lab.shape) - 1) / 2)
+    tmpl = None
+    if (src / "reference.tiff").is_file():  # greyscale MRI for figure underlays
+        ref = tifffile.memmap(src / "reference.tiff")
+        parts = [mean_downsample(np.asarray(ref[i:i + slab]), factor)
+                 for i in range(0, n[0] // factor * factor, slab)]
+        tmpl = np.concatenate(parts, 0)[: lab.shape[0], : lab.shape[1], : lab.shape[2]]
     st = read_brainglobe_structures(src / "structures.csv")
     meta = dict(WHS_META)
     meta["converted"] = f"block-mode downsampled x{factor} from 39 um"
-    return write_atlas_folder(out, lab, aff, st, meta)
+    return write_atlas_folder(out, lab, aff, st, meta, template=tmpl)

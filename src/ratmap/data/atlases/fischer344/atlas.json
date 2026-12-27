@@ -54,6 +54,7 @@
    "Lateral Septum"
   ]
  },
+ "template": "template.nii.gz",
  "shape": [
   143,
   238,

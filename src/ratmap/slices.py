@@ -7,12 +7,14 @@ import textwrap
 
 import matplotlib.patheffects as pe
 import numpy as np
+from matplotlib.collections import LineCollection
 from matplotlib.colors import to_rgba
 from scipy import ndimage as ndi
+from skimage.measure import approximate_polygon, find_contours
 
 from ._style import MM, plt, save, setup_style
 
-__all__ = ["render_slices", "auto_planes"]
+__all__ = ["render_slices", "auto_planes", "smooth_labels"]
 
 
 def _quantile_positions(coords: np.ndarray, weights: np.ndarray, n: int) -> list[float]:
@@ -55,74 +57,180 @@ def _crop(A):
     return lo, hi
 
 
-def _panel(hm, kind, mm, lo, hi, neurological=True):
-    """Return (index slice, brain slice, extent [x0, x1, y0, y1] in display mm, (start, end) edge labels)."""
-    A = hm.atlas
-    idxv, B = hm.index, A.display_mask()
+def _cut(vol, A, kind, mm, lo, hi, neurological=True):
+    """2D display-oriented section of a volume (rows = vertical axis, drawn with origin='lower')."""
     if kind == "coronal":
-        j = A.index_of(1, mm)
-        idx, br = idxv[lo[0]:hi[0], j, lo[2]:hi[2]].T, B[lo[0]:hi[0], j, lo[2]:hi[2]].T
-        x0, x1 = A.xs[lo[0]], A.xs[hi[0] - 1]
-        if not neurological:
-            idx, br = idx[:, ::-1], br[:, ::-1]
-        ext = [0, x1 - x0, 0, A.zs[hi[2] - 1] - A.zs[lo[2]]]
-        side = ("L", "R") if neurological else ("R", "L")
-        return idx, br, ext, side
+        a = vol[lo[0]:hi[0], A.index_of(1, mm), lo[2]:hi[2]].T
+        return a if neurological else a[:, ::-1]
     if kind == "sagittal":
-        i = A.index_of(0, mm)
-        idx, br = idxv[i, lo[1]:hi[1], lo[2]:hi[2]].T[:, ::-1], B[i, lo[1]:hi[1], lo[2]:hi[2]].T[:, ::-1]
-        ext = [0, A.ys[hi[1] - 1] - A.ys[lo[1]], 0, A.zs[hi[2] - 1] - A.zs[lo[2]]]
-        return idx, br, ext, ("rostral", "caudal")
+        return vol[A.index_of(0, mm), lo[1]:hi[1], lo[2]:hi[2]].T[:, ::-1]
     if kind == "axial":
-        k = A.index_of(2, mm)
-        idx, br = idxv[lo[0]:hi[0], lo[1]:hi[1], k][:, ::-1], B[lo[0]:hi[0], lo[1]:hi[1], k][:, ::-1]
-        ext = [0, A.ys[hi[1] - 1] - A.ys[lo[1]], 0, A.xs[hi[0] - 1] - A.xs[lo[0]]]
-        return idx, br, ext, ("rostral", "caudal")
+        return vol[lo[0]:hi[0], lo[1]:hi[1], A.index_of(2, mm)][:, ::-1]
     raise ValueError(kind)
 
 
-def _draw(ax, hm, idx, br, ext, lut, th, stars, outlines, unmapped, outline_color):
+def _panel(hm, kind, mm, lo, hi, neurological=True, underlay=None):
+    """Section data for one panel: region index, brain mask, optional underlay, extent in display mm
+    (voxel edges, so [0, n * voxel]), voxel size (horizontal, vertical) and the two edge labels."""
+    A = hm.atlas
+    idx = _cut(hm.index, A, kind, mm, lo, hi, neurological)
+    br = _cut(A.display_mask(), A, kind, mm, lo, hi, neurological)
+    und = _cut(underlay, A, kind, mm, lo, hi, neurological) if underlay is not None else None
+    vh, vv = {"coronal": (A.vox[0], A.vox[2]), "sagittal": (A.vox[1], A.vox[2]),
+              "axial": (A.vox[1], A.vox[0])}[kind]
     ny, nx = idx.shape
-    rgba = np.zeros((ny, nx, 4))
-    if unmapped != "none":
-        rgba[br] = to_rgba(th["tissue"])
-        if unmapped == "hatch":
-            hatch = (np.add.outer(np.arange(ny), np.arange(nx)) // 3) % 2 == 0
-            rgba[br & (idx == 0) & hatch] = to_rgba(th["hatch"])
-    has = idx > 0
-    rgba[has] = lut[idx[has]]
-    ax.imshow(rgba, origin="lower", extent=ext, interpolation="nearest")
+    ends = (("L", "R") if neurological else ("R", "L")) if kind == "coronal" else ("rostral", "caudal")
+    return dict(idx=idx, br=br, und=und, ext=[0.0, nx * vh, 0.0, ny * vv], vox=(vh, vv), ends=ends)
+
+
+def smooth_labels(cat: np.ndarray, f: int, sigma: float = 0.7) -> np.ndarray:
+    """Upsample a 2D label image by ``f`` with smooth boundaries.
+
+    Each label's indicator is Gaussian-blurred (``sigma`` in voxels), interpolated with cubic splines and the
+    largest wins (a smooth version of nearest-neighbour). Labels whose smoothed area falls below 80 % of their
+    voxel area (thin or tiny structures) are restored to their exact area from their own smooth field, so no
+    structure vanishes or shrinks."""
+    if f <= 1:
+        return cat.copy()
+    cats = np.unique(cat)
+    if len(cats) == 1:
+        return np.full((cat.shape[0] * f, cat.shape[1] * f), cats[0], cat.dtype)
+    F = np.empty((len(cats), cat.shape[0] * f, cat.shape[1] * f), np.float32)
+    for i, c in enumerate(cats):
+        ind = ndi.gaussian_filter((cat == c).astype(np.float32), sigma, mode="nearest")
+        F[i] = ndi.zoom(ind, f, order=3, mode="nearest", grid_mode=True)
+    lab = cats[F.argmax(0)]
+    for i, c in enumerate(cats):
+        want = int((cat == c).sum()) * f * f
+        have = int((lab == c).sum())
+        if c != cats[0] and have < 0.8 * want:  # never grow the background (outside-the-brain) label
+            fl = F[i].ravel()
+            k = min(want, fl.size)
+            thr = np.partition(fl, fl.size - k)[fl.size - k]
+            lab[(F[i] >= thr) & (F[i] > 0.05)] = c
+    return lab
+
+
+def _auto_factor(shape) -> int:
+    return int(np.clip(round(1100 / max(shape)), 3, 8))
+
+
+def _contours(mask_hi: np.ndarray, f: int, vox, tol: float = 0.35):
+    """Smooth contour polylines (display mm) of a hi-res binary mask."""
+    if not mask_hi.any():
+        return []
+    g = ndi.gaussian_filter(mask_hi.astype(np.float32), 0.8)
+    out = []
+    for c in find_contours(np.pad(g, 1), 0.5):
+        c = approximate_polygon(c - 1, tolerance=tol)
+        if len(c) < 3:
+            continue
+        out.append(np.c_[(c[:, 1] + 0.5) * vox[0] / f, (c[:, 0] + 0.5) * vox[1] / f])
+    return out
+
+
+def _mix(c1, c2, t):
+    a, b = np.array(to_rgba(c1)), np.array(to_rgba(c2))
+    return tuple(a + (b - a) * t)
+
+
+def _draw(ax, hm, P, lut, th, stars, outlines, unmapped, outline_color, *, f, k_scale, underlay_alpha=0.6,
+          line_width=0.4, placed=None):
+    idx, br, ext, vox = P["idx"], P["br"], P["ext"], P["vox"]
+    cat = np.where(br, idx + 1, 0).astype(np.int32)  # 0 outside, 1 unmapped tissue, k + 1 region k
+    lab = smooth_labels(cat, f)
+    ny, nx = lab.shape
+    has_und = P["und"] is not None
+    if has_und:
+        und = ndi.zoom(P["und"].astype(np.float32) / 255.0, f, order=3, mode="nearest", grid_mode=True)
+        alpha = np.clip(ndi.gaussian_filter((lab > 0).astype(np.float32), 0.35 * f), 0, 1)
+        alpha = np.clip((alpha - 0.15) / 0.5, 0, 1)
+        grey = np.clip(und, 0, 1)
+        ax.imshow(np.dstack([grey, grey, grey, alpha]), origin="lower", extent=ext, interpolation="antialiased",
+                  zorder=1)
+    rgba = np.zeros((ny, nx, 4), np.float32)
+    if not has_und and unmapped != "none":
+        rgba[lab == 1] = to_rgba(th["tissue"])
+    reg = lab >= 2
+    rgba[reg] = lut[lab[reg] - 1]
+    if has_und:
+        rgba[reg, 3] = underlay_alpha
+    ax.imshow(rgba, origin="lower", extent=ext, interpolation="antialiased", zorder=2)
+    if unmapped == "hatch" and not has_und and (lab == 1).any():
+        hl = _mix(th["tissue"], th["ink2"], 0.45)
+        tis = ndi.gaussian_filter((lab == 1).astype(np.float32), 0.8)
+        xs = (np.arange(nx) + 0.5) * vox[0] / f
+        ys = (np.arange(ny) + 0.5) * vox[1] / f
+        with plt.rc_context({"hatch.color": hl, "hatch.linewidth": 0.3}):
+            cs = ax.contourf(xs, ys, tis, levels=[0.5, 2.0], colors="none", hatches=["//////"], zorder=2.5)
+            try:
+                cs.set_edgecolor(hl)
+                cs.set_linewidth(0)
+            except AttributeError:  # pragma: no cover - older matplotlib
+                pass
     if outlines:
-        reg_edge = (idx != ndi.grey_erosion(idx, size=3)) & (idx > 0)
-        brain_edge = br & ~ndi.binary_erosion(br, iterations=1)
-        ov = np.zeros((ny, nx, 4))
-        c = to_rgba(outline_color or th["edge"], 0.85)
-        ov[reg_edge | brain_edge] = c
-        ax.imshow(ov, origin="lower", extent=ext, interpolation="nearest")
+        dark_theme = np.mean(to_rgba(th["bg"])[:3]) < 0.5
+        # region separators: dark ink on light figures; on dark figures a dark line reads better over pale fills
+        ec = to_rgba(outline_color) if outline_color else (_mix(th["bg"], th["ink"], 0.22) if dark_theme
+                                                           else _mix(th["edge"], th["bg"], 0.15))
+        segs = []
+        for c in np.unique(lab):
+            if c >= 2:
+                segs += _contours(lab == c, f, vox)
+        if segs:
+            ax.add_collection(LineCollection(segs, colors=[ec], linewidths=line_width, capstyle="round",
+                                             joinstyle="round", zorder=3, antialiased=True))
+        bseg = _contours(lab > 0, f, vox)
+        if bseg:
+            ax.add_collection(LineCollection(bseg, colors=[_mix(th["edge"], th["bg"], 0.05)],
+                                             linewidths=line_width * 1.6, capstyle="round", joinstyle="round",
+                                             zorder=3.1, antialiased=True))
     if stars:
-        for k, r in enumerate(hm.regions, 1):
-            s = r.entry.sig
-            if not s or s.lower() in ("ns", "n.s.", "n.s"):
-                continue
-            lab, n = ndi.label(idx == k)
-            if n == 0:
-                continue
-            sizes = ndi.sum(np.ones_like(lab), lab, range(1, n + 1))
-            if sizes.max() < 40:
-                continue
-            for q in np.argsort(sizes)[::-1][:2]:
-                if sizes[q] < 0.4 * sizes.max():
-                    continue
-                dt = ndi.distance_transform_edt(lab == q + 1)
-                cy, cx = np.unravel_index(np.argmax(dt), dt.shape)  # most interior point
-                px = ext[0] + (cx + 0.5) / nx * (ext[1] - ext[0])
-                py = ext[2] + (cy + 0.5) / ny * (ext[3] - ext[2])
-                ax.text(px, py, s, ha="center", va="center", fontsize=7, fontweight="bold", color="white",
-                        zorder=5, path_effects=[pe.withStroke(linewidth=1.6, foreground="#1f1f1f")])
+        _stars(ax, hm, lab, f, vox, k_scale, placed if placed is not None else [])
     ax.set_xlim(ext[0], ext[1])
     ax.set_ylim(ext[2], ext[3])
     ax.set_aspect("equal")
     ax.set_axis_off()
+
+
+def _stars(ax, hm, lab, f, vox, k_scale, placed):
+    """Significance stars at the most interior point of each region's (up to two) largest pieces, skipping
+    pieces too small to hold the text and positions that would run into another star string."""
+    step = max(1, f // 2)  # work at half resolution: plenty for placement
+    lab2 = lab[::step, ::step]
+    px_mm = (vox[0] * step / f, vox[1] * step / f)
+    fs = 6.5
+    h_mm = fs * 0.3528 * 0.75  # height of '*' glyphs on paper
+    cand = []
+    for k, r in enumerate(hm.regions, 1):
+        s = r.entry.sig
+        if not s or s.lower() in ("ns", "n.s.", "n.s"):
+            continue
+        comp, n = ndi.label(lab2 == k + 1)
+        if n == 0:
+            continue
+        sizes = ndi.sum(np.ones_like(comp), comp, range(1, n + 1))
+        boxes = ndi.find_objects(comp)
+        for q in np.argsort(sizes)[::-1][:2]:
+            if sizes[q] < 0.4 * sizes.max():
+                continue
+            sl = boxes[q]
+            dt = ndi.distance_transform_edt(np.pad(comp[sl] == q + 1, 1), sampling=(px_mm[1], px_mm[0]))[1:-1, 1:-1]
+            cy, cx = np.unravel_index(np.argmax(dt), dt.shape)
+            rad = float(dt.max()) * k_scale  # inscribed radius on paper, mm
+            w_mm = len(s) * fs * 0.3528 * 0.55
+            if rad < max(h_mm * 0.75, 0.45 * w_mm * 0.6):
+                continue
+            x = (sl[1].start + cx + 0.5) * px_mm[0]
+            y = (sl[0].start + cy + 0.5) * px_mm[1]
+            cand.append((-rad, x, y, s, w_mm))
+    for _, x, y, s, w_mm in sorted(cand):  # roomiest first
+        X, Y = x * k_scale, y * k_scale
+        if any(abs(X - pX) < 0.5 * (w_mm + pw) + 0.6 and abs(Y - pY) < h_mm + 1.2 for pX, pY, pw in placed):
+            continue
+        placed.append((X, Y, w_mm))
+        ax.text(x, y, s, ha="center", va="center", fontsize=fs, fontweight="bold", color="white", zorder=5,
+                path_effects=[pe.withStroke(linewidth=1.5, foreground="#1f1f1f")])
 
 
 def render_slices(hm, out, *, coronal=4, sagittal="auto", axial="auto", rank: bool | None = None,
@@ -130,18 +238,32 @@ def render_slices(hm, out, *, coronal=4, sagittal="auto", axial="auto", rank: bo
                   formats=("png", "pdf", "svg"), dpi: int = 300, stars: bool = True, outlines: bool = True,
                   unmapped: str = "hatch", outline_color: str | None = None, neurological: bool = True,
                   width_mm: float | None = None, font: str | None = None, cite_atlas: bool = True,
-                  per_row: int = 4) -> list[str]:
+                  per_row: int = 4, smooth: int | None = None, underlay: str | None = None,
+                  underlay_alpha: float = 0.6, line_width: float = 0.4) -> list[str]:
     """Write the slice figure to ``out.<format>`` and return the paths.
 
     ``coronal`` is a number of evenly spread sections or a list of y positions (atlas mm); ``sagittal`` and
-    ``axial`` are ``"auto"``, a list of positions, or ``None``/``[]`` to leave them out."""
+    ``axial`` are ``"auto"``, a list of positions, or ``None``/``[]`` to leave them out.
+
+    ``smooth``: upsampling factor for smooth region boundaries (default: automatic, about 6-8; ``1`` draws
+    the raw voxels). ``underlay="template"`` draws the atlas's greyscale MRI under semi-transparent regions
+    (``underlay_alpha`` = region opacity). ``line_width``: region outline width in points."""
     if unmapped not in ("hatch", "solid", "none"):
         raise ValueError("unmapped must be hatch, solid or none")
+    if underlay not in (None, "template", "none"):
+        raise ValueError("underlay must be None or 'template'")
+    if not 0 <= underlay_alpha <= 1:
+        raise ValueError("underlay_alpha must be between 0 and 1")
     setup_style(font)
     th = hm.theme
     A = hm.atlas
     planes = auto_planes(hm, coronal, sagittal, axial)
     lo, hi = _crop(A)
+    und_vol = None
+    if underlay == "template":
+        from .registry import load_template
+
+        und_vol = load_template(A)
     lut = np.zeros((len(hm.regions) + 1, 4))
     for k, r in enumerate(hm.regions, 1):
         lut[k] = to_rgba(r.color)
@@ -159,7 +281,8 @@ def render_slices(hm, out, *, coronal=4, sagittal="auto", axial="auto", rank: bo
     panels = {}
     for row in rows:
         for kind, p in row:
-            panels[kind, p] = _panel(hm, kind, p, lo, hi, neurological)
+            panels[kind, p] = _panel(hm, kind, p, lo, hi, neurological, und_vol)
+    f = int(smooth) if smooth else _auto_factor([hi[i] - lo[i] for i in range(3)])
     regs = hm.regions
     W = width_mm or 183
     fs_rank = 6.5 if len(regs) <= 15 else 5.5 if len(regs) <= 25 else 4.5
@@ -167,14 +290,18 @@ def render_slices(hm, out, *, coronal=4, sagittal="auto", axial="auto", rank: bo
     side_w = name_w + 30 if (rank and values_mode) else (name_w + 8 if not values_mode else 0)
     gap, pad_l = 3.0, 3.0
     avail = W - side_w - pad_l - 2
-    row_w_mm = [sum(panels[k][2][1] for k in row) for row in rows]
+    row_w_mm = [sum(panels[k]["ext"][1] for k in row) for row in rows]
     k_scale = min((avail - gap * (len(row) - 1)) / rw for row, rw in zip(rows, row_w_mm, strict=True))
-    row_h = [max(panels[k][2][3] for k in row) * k_scale for row in rows]
+    row_h = [max(panels[k]["ext"][3] for k in row) * k_scale for row in rows]
     head = 4 + (6 if title else 0) + (5 if subtitle else 0)
     notes = []
     if values_mode:
-        if unmapped == "hatch":
+        if und_vol is not None:
+            notes.append("Greyscale: the atlas's template MRI; colour: mapped regions.")
+        elif unmapped == "hatch":
             notes.append("Hatched: brain tissue outside the mapped regions.")
+        elif unmapped == "solid":
+            notes.append("Light grey: brain tissue outside the mapped regions.")
         sigs = {r.entry.sig for r in regs if r.entry.sig and r.entry.sig != "ns"}
         if sigs and stars and all(set(s) == {"*"} for s in sigs):
             th_map = {1: "p<0.05", 2: "p<0.01", 3: "p<0.001", 4: "p<0.0001"}
@@ -203,6 +330,7 @@ def render_slices(hm, out, *, coronal=4, sagittal="auto", axial="auto", rank: bo
     plt.rcParams["text.color"] = th["ink"]
     y = head
     first_coronal = None
+    placed = []
     L = 2.0 if k_scale * 2.0 > 6 else 5.0  # scale-bar length, mm
     for i_row, (row, rh) in enumerate(zip(rows, row_h, strict=True)):
         x = pad_l
@@ -222,10 +350,13 @@ def render_slices(hm, out, *, coronal=4, sagittal="auto", axial="auto", rank: bo
             sb.text(-0.12 * L, 0.15, f"{L:g} mm", ha="right", va="center", fontsize=6, color=th["ink"])
         y += title_gap
         for kind, p in row:
-            idx, br, ext, ends = panels[kind, p]
+            P = panels[kind, p]
+            ext, ends = P["ext"], P["ends"]
             w, h = ext[1] * k_scale, ext[3] * k_scale
             ax = axmm(x, y + (rh - h) / 2, w, h)
-            _draw(ax, hm, idx, br, ext, lut, th, stars and values_mode, outlines, unmapped, outline_color)
+            placed.clear()
+            _draw(ax, hm, P, lut, th, stars and values_mode, outlines, unmapped, outline_color, f=f,
+                  k_scale=k_scale, underlay_alpha=underlay_alpha, line_width=line_width, placed=placed)
             if kind == "coronal":
                 t = f"y = {p:+.1f} mm"
                 if first_coronal is None:

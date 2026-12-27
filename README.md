@@ -59,6 +59,10 @@ This writes `figures/myfig_slices.png/.pdf/.svg`, `myfig_3d.png/.pdf/.svg`, `myf
 
 Want example files to start from? Run `ratmap example my_examples`.
 
+Sections are drawn with smooth boundaries and vector outlines (crisp at any zoom in PDF/SVG). Add `--underlay template` to show the atlas's MRI underneath the colours:
+
+![Slice figure with MRI underlay](docs/images/underlay_sigma.png)
+
 ### From Python
 
 ```python
@@ -110,6 +114,26 @@ See [docs/regions.md](docs/regions.md).
 
 ![Custom region set](docs/images/categorical_custom.png)
 
+## Your own mini atlas
+
+Did your lab dissect the brain its own way (for example "anterior cortex", "posterior cortex", "vermis")? Build
+those regions once from SIGMA (or any atlas) and save them as **your own atlas**. After that every figure,
+3D render and viewer uses your regions directly, and colleagues can reuse the same definitions.
+
+```bash
+ratmap builder -o builder.html                       # 1. pick regions in your browser (works offline)
+ratmap make-atlas my_regions.json -o my_atlas        # 2. save them as an atlas folder
+ratmap slices values.csv --atlas my_atlas -o figure  # 3. draw your data on it
+```
+
+The builder page lets you tick atlas structures for each region, split by hemisphere, cut by distance from the
+midline or at a front/back position (click on the section), and see the result on linked coronal, sagittal and
+horizontal sections with voxel counts. Its voxel counts match ratmap's exactly.
+
+![Mini-atlas builder](docs/images/builder.png)
+
+Step-by-step guide: [docs/custom-atlas.md](docs/custom-atlas.md).
+
 ## Atlases
 
 | Name | Atlas | Strain | Voxel | How you get it |
@@ -155,6 +179,8 @@ You can also use your own atlas: `--atlas my_labels.nii.gz --structures my_label
 | `ratmap renders` | one transparent 3D PNG per view, for your own layouts |
 | `ratmap html` | interactive page (needs internet for three.js, or `--three-js` with a local copy) |
 | `ratmap all` | all of the above plus the region table |
+| `ratmap builder` | interactive mini-atlas builder (one offline HTML page) |
+| `ratmap make-atlas` | turn a region set into your own atlas folder (`--split-hemispheres`, `--rest NAME`, `--no-rest`) |
 | `ratmap atlases`, `labels`, `presets`, `palettes`, `fetch`, `example` | browsing and setup |
 
 Every command has `-h` for its options. The Python API is in [docs/python-api.md](docs/python-api.md).

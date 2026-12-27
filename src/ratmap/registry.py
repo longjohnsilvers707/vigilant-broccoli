@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .atlas import Atlas, atlas_from_files
 
-__all__ = ["load_atlas", "list_atlases", "cache_dir", "fetch_atlas", "FETCHABLE"]
+__all__ = ["load_atlas", "load_template", "list_atlases", "cache_dir", "fetch_atlas", "FETCHABLE"]
 
 FETCHABLE = {
     "whs": {
@@ -74,6 +74,7 @@ def list_atlases() -> list[dict]:
 def _load_folder(path: str, name: str) -> Atlas:
     d = Path(path)
     meta = json.loads((d / "atlas.json").read_text(encoding="utf-8")) if (d / "atlas.json").is_file() else {}
+    meta["_folder"] = str(d)  # lets figure code find template.nii.gz lazily
     return atlas_from_files(d / "labels.nii.gz", d / "structures.csv", meta, name)
 
 
@@ -90,6 +91,7 @@ def load_atlas(spec: str = "sigma", structures: str | None = None) -> Atlas:
         sidecar = p.with_name(p.name.split(".")[0] + ".json")
         if sidecar.is_file():
             meta = json.loads(sidecar.read_text(encoding="utf-8"))
+        meta["_folder"] = str(p.resolve().parent)
         return atlas_from_files(p, structures, meta)
     d = _folder_for(spec)
     if d is None:
@@ -153,8 +155,8 @@ def fetch_atlas(name: str, source: str | Path | None = None, factor: int = 3, qu
                 _download(info["url"], tgz, info["sha256"], quiet)
             with tarfile.open(tgz) as tf:
                 members = [m for m in tf.getmembers() if m.isfile() and Path(m.name).name in
-                           ("annotation.tiff", "structures.csv", "metadata.json")]
-                if len(members) != 3:
+                           ("annotation.tiff", "structures.csv", "metadata.json", "reference.tiff")]
+                if len({Path(m.name).name for m in members} - {"reference.tiff"}) != 3:
                     raise OSError("archive does not look like a BrainGlobe atlas (annotation.tiff, structures.csv, "
                                   "metadata.json)")
                 for m in members:
@@ -171,3 +173,34 @@ def fetch_atlas(name: str, source: str | Path | None = None, factor: int = 3, qu
         whs_from_brainglobe(src, out, factor)
     _load_folder.cache_clear()
     return out
+
+
+def load_template(atlas: Atlas):
+    """The atlas's greyscale template (uint8 array on the label grid), loaded on first use and cached.
+
+    Looks for ``atlas.meta["template"]`` (a path, relative to the atlas folder unless absolute)."""
+    cached = getattr(atlas, "_template_data", None)
+    if cached is not None:
+        return cached
+    rel = atlas.meta.get("template")
+    if not rel:
+        raise ValueError(f"the {atlas.name} atlas has no template image, so it cannot be drawn as an underlay "
+                         f"(re-run `ratmap fetch whs` for Waxholm; for your own atlas add \"template\" to "
+                         f"atlas.json)")
+    p = Path(rel)
+    if not p.is_absolute():
+        p = Path(atlas.meta.get("_folder", ".")) / p
+    if not p.is_file():
+        raise FileNotFoundError(f"template image {p} not found")
+    import nibabel as nib
+    import numpy as np
+
+    img = nib.as_closest_canonical(nib.load(str(p)))
+    data = np.asarray(img.dataobj)
+    if data.shape != atlas.labels.shape:
+        raise ValueError(f"template {p} has shape {data.shape}, labels have {atlas.labels.shape}")
+    if data.dtype != np.uint8:
+        lo, hi = np.percentile(data[atlas.labels > 0], [0.5, 99.5])
+        data = np.clip((data - lo) / max(hi - lo, 1e-9) * 255, 0, 255).astype(np.uint8)
+    atlas._template_data = data
+    return data

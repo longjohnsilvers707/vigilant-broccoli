@@ -65,6 +65,7 @@
   "Olfactory bulb": "Olfactory bulb",
   "Septum": "Septal region"
  },
+ "template": "template.nii.gz",
  "shape": [
   128,
   218,

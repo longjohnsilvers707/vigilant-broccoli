@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Custom ("mini") atlases: `ratmap.derive_atlas` / `ratmap make-atlas` turn a region set into a stand-alone
+  atlas folder on the parent's grid (optional left/right split, groups, colours, "Rest of brain" context
+  label; provenance and the parent atlas citation are kept).
+- `ratmap builder`: an offline, single-file web page for building region sets by ticking atlas structures,
+  with hemisphere, midline and front/back cuts, linked coronal/sagittal/horizontal previews (zoom, pan,
+  hover names), voxel counts, overlap warnings, JSON import/export and autosave. Its selections match
+  `ratmap.regions.select` voxel for voxel.
+
 ## 0.1.0 (2026-12-26)
 
 First release.

@@ -1,8 +1,13 @@
 """Rebuild the atlases bundled in src/ratmap/data/atlases from their published releases.
 
 Usage:
-    python tools/build_atlases.py sigma <SIGMA_InVivo_Anatomical_Brain_Atlas.nii.gz> <..._Atlas.txt> <whs structures.csv>
-    python tools/build_atlases.py fischer344 <Fischer344_labels_v3.nii> <Fischer344_Label_Hierarchy.xlsx>
+    python tools/build_atlases.py sigma <SIGMA_InVivo_Anatomical_Brain_Atlas.nii.gz> <..._Atlas.txt> \
+        <whs structures.csv> [<SIGMA_InVivo_Anatomical_Brain_template.nii.gz>]
+    python tools/build_atlases.py fischer344 <Fischer344_labels_v3.nii> <Fischer344_Label_Hierarchy.xlsx> \
+        [<Fischer344_template.nii>]
+
+The optional last argument is the atlas's greyscale MRI template, stored as template.nii.gz (uint8) on the
+label grid for figure underlays.
 
 SIGMA's anatomical labels reuse the Waxholm Space (v4) label ids and names, so its hierarchy (groups such
 as "Hippocampal formation" or "Dorsal thalamus") is taken from the Waxholm structure table that BrainGlobe
@@ -18,7 +23,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from ratmap.atlas import Structure, read_structures  # noqa: E402
-from ratmap.build import mode_downsample, read_brainglobe_structures, write_atlas_folder  # noqa: E402
+from ratmap.build import mean_downsample, mode_downsample, read_brainglobe_structures, write_atlas_folder  # noqa: E402
 
 OUT = ROOT / "src" / "ratmap" / "data" / "atlases"
 
@@ -84,7 +89,7 @@ F344_META = {
 }
 
 
-def build_sigma(nii, txt, whs_csv):
+def build_sigma(nii, txt, whs_csv, template=None):
     img = nib.as_closest_canonical(nib.load(nii))
     lab = np.asarray(img.dataobj).astype(np.int16)
     sig = read_structures(txt)
@@ -97,10 +102,16 @@ def build_sigma(nii, txt, whs_csv):
     for i, w in whs.items():
         if i not in st:
             st[i] = Structure(i, w.name.strip(), w.acronym, w.parent)
-    return write_atlas_folder(OUT / "sigma", lab, img.affine, st, SIGMA_META)
+    tmpl = None
+    if template:
+        t = nib.as_closest_canonical(nib.load(template))
+        if t.shape != lab.shape or not np.allclose(t.affine, img.affine, atol=1e-4):
+            raise ValueError("SIGMA template is not on the label grid")
+        tmpl = np.asarray(t.dataobj, dtype=np.float32)
+    return write_atlas_folder(OUT / "sigma", lab, img.affine, st, SIGMA_META, template=tmpl)
 
 
-def build_fischer(nii, xlsx):
+def build_fischer(nii, xlsx, template=None):
     import openpyxl
 
     img = nib.load(nii)
@@ -143,14 +154,22 @@ def build_fischer(nii, xlsx):
             st[left] = Structure(left, f"{name} (left)", f"{acr}-L", nid)
             st[right] = Structure(right, f"{name} (right)", f"{acr}-R", nid)
     st[10000] = Structure(10000, "Brain", "", None)
-    return write_atlas_folder(OUT / "fischer344", ds, A, st, F344_META)
+    tmpl = None
+    if template:
+        t = nib.load(template)
+        # the template's own header is already correct: it equals the label affine with x/z rows swapped back,
+        # which independently confirms the label fix above
+        if t.shape != img.shape or not np.allclose(t.affine, A0, atol=1e-4):
+            raise ValueError("Fischer 344 template is not on the (corrected) label grid")
+        tmpl = mean_downsample(np.asarray(t.dataobj, dtype=np.float32), 2)
+    return write_atlas_folder(OUT / "fischer344", ds, A, st, F344_META, template=tmpl)
 
 
 if __name__ == "__main__":
     which = sys.argv[1]
     if which == "sigma":
-        print(build_sigma(*sys.argv[2:5]))
+        print(build_sigma(*sys.argv[2:6]))
     elif which == "fischer344":
-        print(build_fischer(*sys.argv[2:4]))
+        print(build_fischer(*sys.argv[2:5]))
     else:
         raise SystemExit(__doc__)

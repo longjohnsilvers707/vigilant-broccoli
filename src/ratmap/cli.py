@@ -20,6 +20,8 @@ EXAMPLES = """examples:
   ratmap all values.csv -o out/fig --atlas sigma --vmin 0.5 --vmax 2 --groups control,treated
   ratmap labels sigma --search hippo
   ratmap fetch whs
+  ratmap builder -o builder.html                     (pick regions in the browser)
+  ratmap make-atlas my_regions.json -o my_atlas      (then use --atlas my_atlas)
 """
 
 
@@ -81,13 +83,20 @@ def _slices_kw(a):
                 rank=None if a.rank == "auto" else a.rank == "on", title=a.title, subtitle=a.subtitle,
                 footnote=a.footnote, formats=a.formats.split(","), dpi=a.dpi, stars=not a.no_stars,
                 outlines=not a.no_outlines, unmapped=a.unmapped, neurological=not a.radiological,
-                width_mm=a.width, font=a.font)
+                width_mm=a.width, font=a.font,
+                underlay=None if a.underlay == "none" else a.underlay, underlay_alpha=a.underlay_alpha,
+                smooth=a.smooth, line_width=a.line_width)
 
 
 def _add_slice_args(p):
     g = p.add_argument_group("2D figure")
     g.add_argument("--coronal", default="4", help="number of coronal sections, or positions in mm: -2.4,0.5")
     g.add_argument("--sagittal", default="auto", help="'auto', positions in mm, or 'none'")
+    g.add_argument("--underlay", choices=["none", "template"], default="none",
+                   help="draw the atlas's greyscale template MRI under the regions")
+    g.add_argument("--underlay-alpha", type=float, default=0.6, help="region opacity over the underlay (default 0.6)")
+    g.add_argument("--smooth", type=int, help="boundary smoothing factor (default automatic; 1 = raw voxels)")
+    g.add_argument("--line-width", type=float, default=0.4, help="region outline width in points (default 0.4)")
     g.add_argument("--axial", default="auto", help="'auto', positions in mm, or 'none'")
     g.add_argument("--rank", choices=["auto", "on", "off"], default="auto", help="ranked value panel")
     g.add_argument("--no-stars", action="store_true", help="do not print significance stars on the sections")
@@ -241,6 +250,38 @@ def cmd_fetch(a):
     print("ready:", fetch_atlas(a.name, a.source, a.factor))
 
 
+def cmd_make_atlas(a):
+    from .derive import derive_atlas, save_atlas
+    from .registry import load_atlas
+
+    parent = load_atlas(a.atlas, a.structures)
+    rest = False if a.no_rest else (a.rest or True)
+    mini = derive_atlas(parent, a.regions_file, name=a.name or Path(a.out).name, split_hemispheres=a.split_hemispheres,
+                        rest=rest)
+    out = save_atlas(mini, a.out)
+    rows = []
+    for d, s in mini.tree():
+        n = int((mini.labels == s.id).sum()) if s.id in mini.present else len(mini.leaves_present([s.id]))
+        if s.id in mini.present:
+            rows.append({"id": s.id, "region": "  " * max(d - 1, 0) + s.name, "voxels": n,
+                         "volume_mm3": round(n * mini.voxel_volume, 3)})
+        elif d > 0:
+            rows.append({"id": s.id, "region": "  " * (d - 1) + s.name + " (group)", "voxels": "", "volume_mm3": ""})
+    _print_table(rows, ["id", "region", "voxels", "volume_mm3"])
+    print()
+    print(f"wrote {out} ({len(mini.present)} labels on the {parent.name} grid). Use it with --atlas {out}")
+
+
+def cmd_builder(a):
+    from .builder import write_builder
+    from .registry import load_atlas
+
+    out = a.out if a.out.lower().endswith(".html") else a.out + ".html"
+    print("wrote", write_builder(out, load_atlas(a.atlas, a.structures), a.regions, a.title))
+    print("Open it in a browser, build your regions, export the JSON, then run "
+          f"`ratmap make-atlas my_regions.json -o my_atlas --atlas {a.atlas}`.")
+
+
 def cmd_example(a):
     d = Path(a.dir)
     d.mkdir(parents=True, exist_ok=True)
@@ -314,6 +355,27 @@ def main(argv=None):
     p.add_argument("--source", help="use an already-downloaded BrainGlobe .tar.gz or extracted folder")
     p.add_argument("--factor", type=int, default=3, help="downsampling factor from 39 um (default 3 = 0.117 mm)")
     p.set_defaults(fn=cmd_fetch)
+
+    p = sub.add_parser("make-atlas", help="turn a region set into your own atlas folder (mini atlas)")
+    p.add_argument("regions_file", help="region-set JSON (from the builder, or written by hand) or a preset name")
+    p.add_argument("-o", "--out", required=True, help="output folder; use it later with --atlas <folder>")
+    p.add_argument("-a", "--atlas", default="sigma", help="parent atlas the regions are drawn on (default: sigma)")
+    p.add_argument("--structures", help="structure table for a label NIfTI given with --atlas")
+    p.add_argument("--name", help="atlas name (default: the folder name)")
+    p.add_argument("--split-hemispheres", action="store_true",
+                   help="separate left and right labels for every region (the plain name still selects both)")
+    p.add_argument("--rest", metavar="NAME", help="name of the label for the remaining brain tissue "
+                                                  "(default: 'Rest of brain')")
+    p.add_argument("--no-rest", action="store_true", help="leave out the remaining brain tissue")
+    p.set_defaults(fn=cmd_make_atlas)
+
+    p = sub.add_parser("builder", help="write the interactive mini-atlas builder (one offline HTML page)")
+    p.add_argument("-o", "--out", default="ratmap_builder.html", help="output .html file")
+    p.add_argument("-a", "--atlas", default="sigma", help="atlas to build on (default: sigma)")
+    p.add_argument("--structures", help="structure table for a label NIfTI given with --atlas")
+    p.add_argument("-r", "--regions", help="region-set JSON or preset to start from")
+    p.add_argument("--title", help="page title")
+    p.set_defaults(fn=cmd_builder)
 
     p = sub.add_parser("example", help="write example input files to a folder")
     p.add_argument("dir", nargs="?", default="ratmap_examples")

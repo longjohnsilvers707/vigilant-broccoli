@@ -63,3 +63,55 @@ def test_views_3d(hm_dissection, tmp_path):
         hm_dissection.views(tmp_path / "x", views=("sideways",))
     with pytest.raises(KeyError):
         hm_dissection.views(tmp_path / "x", peel=["Nope"], size=300, step=2)
+
+
+def test_smooth_labels_keeps_every_structure_and_its_area():
+    import numpy as np
+
+    from ratmap.slices import smooth_labels
+
+    rng = np.random.default_rng(0)
+    cat = np.zeros((40, 50), np.int32)
+    cat[5:35, 5:45] = 1  # "tissue"
+    cat[10:30, 8:25] = 2  # a big region
+    cat[12:28, 30] = 3  # one voxel wide line
+    cat[20, 40] = 4  # a single voxel
+    cat[25:28, 35:38] = 5  # 3 x 3 block
+    cat[6:9, 6:44] += rng.integers(0, 2, (3, 38))  # ragged edge
+    f = 6
+    hi = smooth_labels(cat, f)
+    assert hi.shape == (240, 300)
+    for c in range(1, 6):
+        a0, a1 = (cat == c).sum() * f * f, (hi == c).sum()
+        assert a1 > 0, f"label {c} vanished"
+        assert 0.75 < a1 / a0 < 1.35, (c, a1 / a0)
+    assert smooth_labels(cat, 1).shape == cat.shape
+
+
+def test_slices_underlay_and_raw(hm_dissection, tmp_path):
+    from ratmap.registry import load_template
+
+    A = hm_dissection.atlas
+    t = load_template(A)
+    assert t.shape == A.labels.shape and t.dtype.name == "uint8" and t[A.labels > 0].mean() > 20
+    assert load_template(A) is t  # cached
+    hm_dissection.slices(tmp_path / "u", formats=("png",), dpi=60, underlay="template", underlay_alpha=0.5)
+    hm_dissection.slices(tmp_path / "raw", formats=("png",), dpi=60, smooth=1, line_width=0.3, unmapped="solid")
+    assert (tmp_path / "u.png").is_file() and (tmp_path / "raw.png").is_file()
+    with pytest.raises(ValueError):
+        hm_dissection.slices(tmp_path / "x", underlay="photo")
+
+
+def test_pdf_is_vector_and_small(hm_dissection, tmp_path):
+    p = hm_dissection.slices(tmp_path / "v", formats=("pdf",))[0]
+    assert os.path.getsize(p) < 3e6
+
+
+def test_fischer_template_has_tissue_contrast():
+    from ratmap.registry import load_template
+
+    A = load_atlas("fischer344")
+    t = load_template(A).astype(float)
+    wm = A.mask(A.lookup("Fibre tracts")) & A.brain
+    gm = A.mask(A.lookup("Cortex")) & A.brain
+    assert abs(t[wm].mean() - t[gm].mean()) > 5  # the template is on the label grid (not shifted noise)

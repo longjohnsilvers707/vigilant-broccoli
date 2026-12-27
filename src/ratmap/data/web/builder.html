@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="ratmap __VERSION__">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#ffffff;--ink:#15181c;--ink2:#5b6470;--panel:#f6f7f9;--line:#dfe3e8;--btn:#ffffff;--hov:#eef1f4;--acc:#a3242a;--warn:#9a5b00;--err:#b3261e;--tissue:#e4e6e9;--other:#f1f2f4;--sel:#fff3d6}
+:root[data-theme=dark]{--bg:#121417;--ink:#eceff2;--ink2:#a0a8b3;--panel:#1b1f24;--line:#2c323a;--btn:#20252c;--hov:#262c34;--acc:#ff7b7f;--warn:#f0b35a;--err:#ff8a80;--tissue:#343a42;--other:#252a31;--sel:#3a3320}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){--bg:#121417;--ink:#eceff2;--ink2:#a0a8b3;--panel:#1b1f24;--line:#2c323a;--btn:#20252c;--hov:#262c34;--acc:#ff7b7f;--warn:#f0b35a;--err:#ff8a80;--tissue:#343a42;--other:#252a31;--sel:#3a3320}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 18px;border-bottom:1px solid var(--line)}
+header h1{font-size:19px;font-weight:600;margin:0}
+header .sub{color:var(--ink2);font-size:13px}
+header .tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:6px 11px;cursor:pointer;min-height:34px}
+button:hover{background:var(--hov)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+button.on{outline:2px solid var(--acc);outline-offset:-2px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=text],input[type=number],select,textarea{background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:5px 7px}
+main{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:14px;padding:14px 18px}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px}
+h2{font-size:13px;font-weight:600;margin:0 0 8px;text-transform:none}
+.small{font-size:12px;color:var(--ink2)}
+#regions{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.reg{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 6px;border-radius:4px;border:1px solid transparent;cursor:pointer}
+.reg:hover{background:var(--hov)}
+.reg.active{border-color:var(--acc);background:var(--sel)}
+.reg input[type=color]{width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:3px;background:none}
+.reg .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reg .ct{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12px}
+.opt{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 8px;align-items:center;margin:6px 0}
+.opt label{font-size:13px;color:var(--ink2)}
+.opt .pair{display:flex;gap:6px;align-items:center}
+.opt .pair input{width:80px}.opt .pair button{padding:5px 8px}
+details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin:6px 0}
+textarea{width:100%;min-height:120px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+#views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.view{display:flex;flex-direction:column;gap:4px}
+.view .vh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+.view canvas{width:100%;image-rendering:pixelated;background:transparent;border:1px solid var(--line);border-radius:4px;cursor:crosshair}
+.view input[type=range]{width:100%;accent-color:var(--acc)}
+#readout{min-height:40px;font-size:13px}
+#tree{max-height:62vh;overflow:auto;border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.node{display:flex;align-items:center;gap:4px;padding:1px 0;font-size:13px}
+.node .tw{width:18px;height:18px;border:0;background:none;padding:0;min-height:0;color:var(--ink2);cursor:pointer;flex:none}
+.node .sp{width:18px;flex:none}
+.node label{display:flex;align-items:center;gap:6px;cursor:pointer;overflow:hidden}
+.node input[type=checkbox],.node .sw{flex:none}
+.node label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .acr{color:var(--ink2);font-size:11px}
+.node.hit label span.n{background:var(--sel)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.warn{color:var(--warn)}.err{color:var(--err)}
+code,.code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--btn);border:1px solid var(--line);border-radius:3px;padding:1px 4px}
+#bottom{padding:0 18px 24px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+#msgs p{margin:4px 0}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;border:1px solid #0003;vertical-align:-1px;margin-right:6px}
+@media(max-width:1180px){main{grid-template-columns:280px minmax(0,1fr)}#treecard{grid-column:1/-1}#bottom{grid-template-columns:1fr}}
+@media(max-width:760px){main{grid-template-columns:1fr}#views{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Mini-atlas builder</h1>
+    <div class="sub" id="atlasline">Loading atlas…</div>
+  </div>
+  <div class="tools">
+    <select id="preset" aria-label="Start from a preset"><option value="">Start from a preset…</option></select>
+    <button id="importBtn" title="Load a region-set JSON file">Import JSON</button>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+    <button id="exportBtn" class="primary" title="Download the region set">Export JSON</button>
+    <button id="resetBtn" title="Remove all regions">Reset</button>
+    <button id="themeBtn" title="Switch light and dark">Theme</button>
+  </div>
+</header>
+<main>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <section class="card">
+      <h2>Your regions</h2>
+      <div id="regions" role="listbox" aria-label="Regions"></div>
+      <button id="addBtn">+ Add region</button>
+      <p class="small">Click a region, then tick atlas structures on the right. Ticking a group ticks everything inside it.</p>
+    </section>
+    <section class="card" id="optcard">
+      <h2 id="optTitle">Region settings</h2>
+      <div id="opts"></div>
+    </section>
+  </div>
+  <section class="card">
+    <h2>Preview</h2>
+    <div id="views">
+      <div class="view"><div class="vh"><b>Coronal</b><span class="small" id="lab-cor"></span></div>
+        <canvas id="cv-cor" aria-label="Coronal section"></canvas><input type="range" id="sl-cor" aria-label="Coronal position"></div>
+      <div class="view"><div class="vh"><b>Sagittal</b><span class="small" id="lab-sag"></span></div>
+        <canvas id="cv-sag" aria-label="Sagittal section"></canvas><input type="range" id="sl-sag" aria-label="Sagittal position"></div>
+      <div class="view"><div class="vh"><b>Horizontal (from above)</b><span class="small" id="lab-axi"></span></div>
+        <canvas id="cv-axi" aria-label="Horizontal section"></canvas><input type="range" id="sl-axi" aria-label="Horizontal position"></div>
+      <div class="view"><div class="vh"><b>Under the pointer</b></div>
+        <div id="readout" class="small">Move over a section. Click to move the other two sections there; scroll to zoom, drag to pan, double-click to reset.</div>
+        <p class="small" id="pickHint"></p>
+        <p class="small">Coronal: animal's left on the left. Sagittal and horizontal: rostral on the left; horizontal has the right hemisphere at the top.</p>
+      </div>
+    </div>
+  </section>
+  <section class="card" id="treecard">
+    <h2>Atlas structures</h2>
+    <input type="text" id="search" placeholder="Search names or acronyms" aria-label="Search structures" style="width:100%">
+    <div class="small" style="margin-top:6px"><button id="expandBtn">Expand all</button> <button id="collapseBtn">Collapse</button></div>
+    <div id="tree" role="tree" aria-label="Atlas structures"></div>
+  </section>
+</main>
+<div id="bottom">
+  <section class="card">
+    <h2>Summary</h2>
+    <table><thead><tr><th>Region</th><th class="num">Voxels</th><th class="num">mm³</th><th>Notes</th></tr></thead><tbody id="stats"></tbody></table>
+    <div id="msgs"></div>
+  </section>
+  <section class="card">
+    <h2>Use it</h2>
+    <ol class="small" style="padding-left:18px;margin:0">
+      <li>Export the JSON (saved as <code>my_regions.json</code>).</li>
+      <li>Make your atlas: <span class="code" id="cmd1"></span> <button id="copy1">Copy</button></li>
+      <li>Draw your data on it: <span class="code" id="cmd2"></span> <button id="copy2">Copy</button></li>
+    </ol>
+    <p class="small">You can also skip step 2 and pass the JSON straight to any command with <code>--regions my_regions.json</code>. Work in progress is saved in this browser.</p>
+  </section>
+</div>
+
+<script id="ratmap-data" type="application/json">__DATA__</script>
+<script>
+(async () => {
+"use strict";
+const D = JSON.parse(document.getElementById('ratmap-data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AT = D.atlas;
+const [NX, NY, NZ] = AT.shape, NV = NX * NY * NZ;
+const XS = AT.xs, YS = AT.ys, ZS = AT.zs, MID = AT.midline;
+const PALETTE = ['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e377c2','#7f7f7f','#bcbd22','#17becf',
+  '#aec7e8','#ffbb78','#98df8a','#ff9896','#c5b0d5','#c49c94','#f7b6d2','#c7c7c7','#dbdb8d','#9edae5'];
+
+// ------------------------------------------------------------------ theme
+const root = document.documentElement;
+const savedTheme = localStorage.getItem('ratmap-builder-theme');
+if (savedTheme) root.dataset.theme = savedTheme;
+$('themeBtn').onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+  localStorage.setItem('ratmap-builder-theme', root.dataset.theme); draw();
+};
+
+// ------------------------------------------------------------------ data
+async function gunzip(b64){
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+const LAB = new Uint16Array((await gunzip(D.labels)).buffer);
+const BRAIN = new Uint8Array(NV);
+{ const b = await gunzip(D.brain); for (let v = 0; v < NV; v++) BRAIN[v] = (b[v >> 3] >> (7 - (v & 7))) & 1; }
+const vix = (i, j, k) => (i * NY + j) * NZ + k;
+
+const S = new Map(D.structures.map(s => [s.id, s]));
+const children = new Map();
+for (const s of S.values()) if (s.parent != null && S.has(s.parent) && s.parent !== s.id) {
+  if (!children.has(s.parent)) children.set(s.parent, []); children.get(s.parent).push(s.id);
+}
+let maxLab = 0; for (const s of S.values()) if (s.n > 0 && s.id > maxLab) maxLab = s.id;
+for (let v = 0; v < NV; v++) if (LAB[v] > maxLab) maxLab = LAB[v];
+const present = new Set([...S.values()].filter(s => s.n > 0).map(s => s.id));
+const norm = t => String(t).replace(/\s+/g, ' ').trim().toLowerCase();
+function descendants(id){ const out = new Set(), st = [id]; while (st.length){ const i = st.pop(); if (out.has(i)) continue; out.add(i); for (const c of children.get(i) || []) st.push(c); } return out; }
+const leafCache = new Map();
+function leavesOf(id){ if (!leafCache.has(id)){ const s = new Set(); for (const d of descendants(id)) if (present.has(d)) s.add(d); leafCache.set(id, s); } return leafCache.get(id); }
+const brainLeaves = id => { let n = 0; for (const l of leavesOf(id)) n += S.get(l).nb || 0; return n; };
+function leavesPresent(ids){ const s = new Set(); for (const i of ids) for (const l of leavesOf(i)) s.add(l); return s; }
+class LookupError extends Error {}
+function lookup(term){
+  if (typeof term === 'number' || /^\s*\d+\s*$/.test(String(term))){
+    const i = Number(term); if (!S.has(i)) throw new LookupError(`label id ${i} is not in the ${AT.name} atlas`);
+    return leavesPresent([i]);
+  }
+  const t = norm(term);
+  const hits = [...S.values()].filter(s => norm(s.name) === t || (s.acronym && norm(s.acronym) === t)).map(s => s.id);
+  if (!hits.length) throw new LookupError(`'${term}' is not a structure name or acronym in the ${AT.name} atlas`);
+  return leavesPresent(hits);
+}
+function matchRx(pattern){
+  const rx = new RegExp(pattern, 'i'), full = new RegExp('^(?:' + pattern + ')$', 'i');
+  return leavesPresent([...S.values()].filter(s => rx.test(s.name) || (s.acronym && full.test(s.acronym))).map(s => s.id));
+}
+const ALIASES = new Map(Object.entries(D.aliases || {}).map(([k, v]) => [norm(k), v]));
+
+// ------------------------------------------------------------------ selector evaluation (mirrors ratmap.regions)
+const AXIS = {x: 0, ml: 0, y: 1, ap: 1, z: 2, dv: 2};
+const KEYS = new Set(['labels','match','exclude','exclude_match','union','subtract','hemisphere','midline_within','midline_beyond','comment']);
+for (const a of Object.keys(AXIS)) for (const m of ['min','max']) KEYS.add(`${a}_${m}`);
+const asList = v => Array.isArray(v) ? v : [v];
+function maskOfIds(ids){
+  const lut = new Uint8Array(maxLab + 1); for (const i of ids) if (i <= maxLab) lut[i] = 1;
+  const m = new Uint8Array(NV); for (let v = 0; v < NV; v++) m[v] = lut[LAB[v]]; return m;
+}
+function idsOf(terms){
+  const out = new Set();
+  for (const t of asList(terms)){
+    try { for (const l of lookup(t)) out.add(l); }
+    catch (e){
+      const a = typeof t === 'string' ? ALIASES.get(norm(t)) : undefined; if (a === undefined) throw e;
+      const m = evalSel(a, null); for (let v = 0; v < NV; v++) if (m[v] && LAB[v]) out.add(LAB[v]);
+    }
+  }
+  return out;
+}
+const COORD = [XS, YS, ZS];
+function axisProfile(m, axis){
+  const n = [NX, NY, NZ][axis], w = new Float64Array(n);
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++){ const b = (i * NY + j) * NZ;
+    for (let k = 0; k < NZ; k++) if (m[b + k]) w[axis === 0 ? i : axis === 1 ? j : k]++; }
+  return w;
+}
+function bound(axis, b, within){
+  if (typeof b === 'number') return b;
+  if (b && typeof b === 'object') for (const k of ['max_of','min_of','mean_of']) if (k in b){
+    const m = select(b[k], within); const w = axisProfile(m, axis); const c = COORD[axis];
+    let v = null;
+    if (k === 'mean_of'){ let sw = 0, scw = 0; for (let i = 0; i < w.length; i++){ sw += w[i]; scw += c[i] * w[i]; } if (!sw) throw new Error('bound refers to an empty selection'); v = scw / sw; }
+    else { const idx = []; for (let i = 0; i < w.length; i++) if (w[i]) idx.push(c[i]); if (!idx.length) throw new Error('bound refers to an empty selection'); v = k === 'max_of' ? Math.max(...idx) : Math.min(...idx); }
+    return v + Number(b.offset || 0);
+  }
+  throw new Error(`cannot read bound ${JSON.stringify(b)}`);
+}
+function evalSel(sel, within){
+  if (typeof sel === 'string' || typeof sel === 'number'){
+    try { return maskOfIds(lookup(sel)); }
+    catch (e){ const a = typeof sel === 'string' ? ALIASES.get(norm(sel)) : undefined; if (a === undefined) throw e; return evalSel(a, within); }
+  }
+  if (Array.isArray(sel)){ const m = new Uint8Array(NV); for (const s of sel){ const r = evalSel(s, within); for (let v = 0; v < NV; v++) m[v] |= r[v]; } return m; }
+  if (!sel || typeof sel !== 'object') throw new Error('a selector must be a name, an id, a list or an object');
+  const bad = Object.keys(sel).filter(k => !KEYS.has(k));
+  if (bad.length) throw new Error(`unknown selector key(s) ${bad.join(', ')}`);
+  let ids = new Set(), hasIds = false, m;
+  if ('labels' in sel){ for (const i of idsOf(sel.labels)) ids.add(i); hasIds = true; }
+  if ('match' in sel){ for (const p of asList(sel.match)) for (const i of matchRx(p)) ids.add(i); hasIds = true; }
+  if ('exclude' in sel) for (const i of idsOf(sel.exclude)) ids.delete(i);
+  if ('exclude_match' in sel) for (const p of asList(sel.exclude_match)) for (const i of matchRx(p)) ids.delete(i);
+  if (hasIds) m = maskOfIds(ids);
+  else if ('union' in sel) m = new Uint8Array(NV);
+  else { m = new Uint8Array(NV); for (let v = 0; v < NV; v++) m[v] = LAB[v] > 0 ? 1 : 0; }
+  for (const s of asList(sel.union || [])){ const r = evalSel(s, within); for (let v = 0; v < NV; v++) m[v] |= r[v]; }
+  for (const s of asList(sel.subtract || [])){ const r = evalSel(s, within); for (let v = 0; v < NV; v++) if (r[v]) m[v] = 0; }
+  const keep = [new Uint8Array(NX).fill(1), new Uint8Array(NY).fill(1), new Uint8Array(NZ).fill(1)];
+  let cut = false;
+  for (const [key, val] of Object.entries(sel)){
+    const p = key.split('_'); if (p.length !== 2 || !(p[0] in AXIS) || !['min','max'].includes(p[1])) continue;
+    const ax = AXIS[p[0]], t = bound(ax, val, within), c = COORD[ax];
+    for (let i = 0; i < c.length; i++) if (p[1] === 'min' ? !(c[i] >= t) : !(c[i] <= t)) keep[ax][i] = 0;
+    cut = true;
+  }
+  if (sel.hemisphere != null){
+    const h = String(sel.hemisphere).trim().toLowerCase();
+    if (h === 'l' || h === 'left') for (let i = 0; i < NX; i++){ if (!(XS[i] < MID)) keep[0][i] = 0; }
+    else if (h === 'r' || h === 'right') for (let i = 0; i < NX; i++){ if (!(XS[i] >= MID)) keep[0][i] = 0; }
+    else if (!['both','','bilateral'].includes(h)) throw new Error(`hemisphere must be left, right or both, not '${sel.hemisphere}'`);
+    cut = true;
+  }
+  if ('midline_within' in sel){ const d = Number(sel.midline_within); for (let i = 0; i < NX; i++) if (!(Math.abs(XS[i] - MID) <= d)) keep[0][i] = 0; cut = true; }
+  if ('midline_beyond' in sel){ const d = Number(sel.midline_beyond); for (let i = 0; i < NX; i++) if (!(Math.abs(XS[i] - MID) > d)) keep[0][i] = 0; cut = true; }
+  if (cut) for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++){ const b = (i * NY + j) * NZ;
+    if (!keep[0][i] || !keep[1][j]){ m.fill(0, b, b + NZ); continue; }
+    for (let k = 0; k < NZ; k++) if (!keep[2][k]) m[b + k] = 0; }
+  return m;
+}
+function select(sel, within = BRAIN){ const m = evalSel(sel, within); if (within) for (let v = 0; v < NV; v++) m[v] &= within[v]; return m; }
+
+// ------------------------------------------------------------------ region model
+// region: {name, color, group, leaves:Set|null, opts:{hemisphere, midline_within, midline_beyond, x_min..z_max}, raw:selector|null}
+const SIMPLE = new Set(['labels','exclude','hemisphere','midline_within','midline_beyond','comment','x_min','x_max','y_min','y_max','z_min','z_max']);
+let regions = [], active = -1, groups = {}, description = '';
+const nameUnique = new Map(); // norm(name) -> count of structures matching by name or acronym
+for (const s of S.values()){ for (const t of new Set([norm(s.name), s.acronym ? norm(s.acronym) : null])) if (t) nameUnique.set(t, (nameUnique.get(t) || 0) + 1); }
+function cover(leaves){
+  // smallest list of structure names/ids whose lookup is exactly `leaves`
+  const out = [];
+  const walk = id => {
+    const L = leavesOf(id); if (!L.size) return;
+    let all = true, any = false; for (const l of L){ if (leaves.has(l)) any = true; else all = false; }
+    if (!any) return;
+    if (all){ const s = S.get(id); out.push(nameUnique.get(norm(s.name)) === 1 ? s.name : s.id); return; }
+    for (const c of children.get(id) || []) walk(c);
+    if (present.has(id) && leaves.has(id)) out.push(nameUnique.get(norm(S.get(id).name)) === 1 ? S.get(id).name : id);
+  };
+  for (const r of roots) walk(r.id);
+  return out;
+}
+function toSelector(r){
+  if (r.raw != null) return r.raw;
+  const sel = {labels: cover(r.leaves || new Set())};
+  const o = r.opts;
+  if (o.hemisphere && o.hemisphere !== 'both') sel.hemisphere = o.hemisphere;
+  for (const k of ['midline_within','midline_beyond','x_min','x_max','y_min','y_max','z_min','z_max']) if (o[k] != null && o[k] !== '') sel[k] = o[k];
+  if (o.comment) sel.comment = o.comment;
+  return sel;
+}
+function fromSelector(name, sel, color, group){
+  const r = {name, color: color || PALETTE[regions.length % PALETTE.length], group: group || '', leaves: null, opts: {hemisphere: 'both'}, raw: null};
+  try {
+    let obj = sel;
+    if (typeof sel === 'string' || typeof sel === 'number' || (Array.isArray(sel) && sel.every(x => typeof x === 'string' || typeof x === 'number'))) obj = {labels: sel};
+    if (obj && typeof obj === 'object' && !Array.isArray(obj) && Object.keys(obj).every(k => SIMPLE.has(k)) && 'labels' in obj
+        && asList(obj.labels).every(t => { try { lookup(t); return true; } catch { return false; } })
+        && asList(obj.exclude || []).every(t => { try { lookup(t); return true; } catch { return false; } })){
+      const L = new Set(); for (const t of asList(obj.labels)) for (const l of lookup(t)) L.add(l);
+      for (const t of asList(obj.exclude || [])) for (const l of lookup(t)) L.delete(l);
+      r.leaves = L;
+      for (const k of Object.keys(obj)) if (!['labels','exclude'].includes(k)) r.opts[k] = obj[k];
+      if (!r.opts.hemisphere) r.opts.hemisphere = 'both';
+      return r;
+    }
+  } catch {}
+  r.raw = sel; return r;
+}
+function regionSet(){
+  const out = {atlas: AT.name, description: description || 'Made with the ratmap mini-atlas builder', regions: {}, colors: {}};
+  const g = {};
+  for (const r of regions){ out.regions[r.name] = toSelector(r); out.colors[r.name] = r.color; if (r.group){ (g[r.group] ||= []).push(r.name); } }
+  if (Object.keys(g).length) out.groups = g;
+  return out;
+}
+function loadRegionSet(rs){
+  if (!rs || typeof rs.regions !== 'object' || Array.isArray(rs.regions)) throw new Error("a region set needs a 'regions' object");
+  const colors = rs.colors || {}, grp = {};
+  for (const [g, members] of Object.entries(rs.groups || {})) for (const m of members) grp[norm(m)] = g;
+  regions = [];
+  for (const [n, sel] of Object.entries(rs.regions)) regions.push(fromSelector(n, sel, colors[n], grp[norm(n)]));
+  description = rs.description || '';
+  active = regions.length ? 0 : -1;
+  if (rs.atlas && rs.atlas !== AT.name) note(`This region set was written for the '${rs.atlas}' atlas; names may not resolve on '${AT.name}'.`, 'warn');
+  changed(true);
+}
+
+// ------------------------------------------------------------------ evaluation of all regions
+const maskCache = new Map();
+let PAINT = new Int16Array(NV), RESULTS = [];
+function evaluate(){
+  RESULTS = regions.map(r => {
+    const key = JSON.stringify(toSelector(r));
+    try {
+      if (!maskCache.has(key)) maskCache.set(key, select(toSelector(r)));
+      const m = maskCache.get(key); let n = 0; for (let v = 0; v < NV; v++) n += m[v];
+      return {mask: m, n, err: null};
+    } catch (e){ return {mask: null, n: 0, err: e.message}; }
+  });
+  if (maskCache.size > 60) maskCache.clear();
+  PAINT = new Int16Array(NV);
+  const order = RESULTS.map((_, i) => i).sort((a, b) => RESULTS[b].n - RESULTS[a].n);
+  for (const k of order){ const m = RESULTS[k].mask; if (!m) continue; for (let v = 0; v < NV; v++) if (m[v]) PAINT[v] = k + 1; }
+  for (let k = 0; k < RESULTS.length; k++){
+    let kept = 0; for (let v = 0; v < NV; v++) if (PAINT[v] === k + 1) kept++;
+    RESULTS[k].kept = kept; RESULTS[k].lost = RESULTS[k].n - kept;
+    if (RESULTS[k].lost){ const m = RESULTS[k].mask, cnt = new Map();
+      for (let v = 0; v < NV; v++) if (m[v] && PAINT[v] !== k + 1 && PAINT[v]) cnt.set(PAINT[v], (cnt.get(PAINT[v]) || 0) + 1);
+      let best = 0, bk = 0; for (const [kk, c] of cnt) if (c > best){ best = c; bk = kk; } RESULTS[k].lostTo = bk - 1; }
+  }
+}
+
+// ------------------------------------------------------------------ UI: regions list and options
+function note(text, cls = ''){ const p = document.createElement('p'); p.className = cls; p.textContent = text; $('msgs').prepend(p); setTimeout(() => p.remove(), 9000); }
+function renderRegions(){
+  $('regions').innerHTML = regions.map((r, i) => `<div class="reg${i === active ? ' active' : ''}" data-i="${i}" role="option" aria-selected="${i === active}" tabindex="0">
+    <input type="color" value="${esc(r.color)}" data-i="${i}" aria-label="Colour of ${esc(r.name)}"><span class="nm">${esc(r.name)}${r.group ? ` <span class="small">· ${esc(r.group)}</span>` : ''}</span>
+    <span class="ct">${RESULTS[i] ? (RESULTS[i].err ? '!' : (RESULTS[i].kept * AT.voxel_volume).toFixed(1) + ' mm³') : ''}</span></div>`).join('') || '<p class="small">No regions yet.</p>';
+}
+$('regions').addEventListener('click', e => { if (e.target.type === 'color') return; const d = e.target.closest('.reg'); if (d){ active = +d.dataset.i; renderAll(); } });
+$('regions').addEventListener('keydown', e => { const d = e.target.closest('.reg'); if (d && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); active = +d.dataset.i; renderAll(); } });
+$('regions').addEventListener('input', e => { if (e.target.type === 'color'){ regions[+e.target.dataset.i].color = e.target.value; save(); draw(); } });
+$('addBtn').onclick = () => {
+  let n = regions.length + 1, name; do { name = `Region ${n++}`; } while (regions.some(r => norm(r.name) === norm(name)));
+  regions.push({name, color: PALETTE[regions.length % PALETTE.length], group: '', leaves: new Set(), opts: {hemisphere: 'both'}, raw: null});
+  active = regions.length - 1; changed(true);
+};
+function num(v){ if (v === '' || v == null) return null; const x = Number(v); return Number.isFinite(x) ? x : null; }
+function boundText(v){ return v == null ? '' : typeof v === 'number' ? String(v) : JSON.stringify(v); }
+function renderOpts(){
+  const r = regions[active];
+  if (!r){ $('optTitle').textContent = 'Region settings'; $('opts').innerHTML = '<p class="small">Add or pick a region.</p>'; return; }
+  $('optTitle').textContent = `Settings: ${r.name}`;
+  const o = r.opts;
+  const advanced = r.raw != null;
+  $('opts').innerHTML = `
+    <div class="opt"><label for="o-name">Name</label><input type="text" id="o-name" value="${esc(r.name)}"></div>
+    <div class="opt"><label for="o-group">Group (optional)</label><input type="text" id="o-group" value="${esc(r.group)}" placeholder="e.g. Cortex"></div>
+    ${advanced ? `<p class="small">This region uses advanced rules, so it is edited as JSON (see docs/regions.md). Ticking structures is turned off for it.</p>
+      <textarea id="o-json" aria-label="Region selector JSON">${esc(JSON.stringify(r.raw, null, 1))}</textarea>
+      <div class="pair"><button id="o-applyjson">Apply JSON</button><button id="o-simplify">Convert to ticked structures</button></div>` : `
+    <div class="opt"><label for="o-hemi">Hemisphere</label><select id="o-hemi"><option value="both">both</option><option value="left">left only</option><option value="right">right only</option></select></div>
+    <div class="opt"><label>Midline (mm)</label><div class="pair"><input type="number" step="0.05" id="o-mw" placeholder="within" value="${o.midline_within ?? ''}" aria-label="Keep within this many mm of the midline"><input type="number" step="0.05" id="o-mb" placeholder="beyond" value="${o.midline_beyond ?? ''}" aria-label="Keep beyond this many mm from the midline"></div></div>
+    <div class="opt"><label>Front / back cut</label><div class="pair"><input type="text" id="o-ymin" placeholder="y min" value="${esc(boundText(o.y_min))}" aria-label="Keep voxels at or rostral of y (mm)"><input type="text" id="o-ymax" placeholder="y max" value="${esc(boundText(o.y_max))}" aria-label="Keep voxels at or caudal of y (mm)"></div></div>
+    <div class="opt"><span></span><div class="pair"><button id="pick-ymin" title="Set y min by clicking the sagittal or horizontal view">Pick min</button><button id="pick-ymax" title="Set y max by clicking the sagittal or horizontal view">Pick max</button></div></div>
+    <details><summary>More cuts (left-right x, up-down z)</summary>
+      <div class="opt"><label>x min / max</label><div class="pair"><input type="text" id="o-xmin" value="${esc(boundText(o.x_min))}" aria-label="x min"><input type="text" id="o-xmax" value="${esc(boundText(o.x_max))}" aria-label="x max"></div></div>
+      <div class="opt"><label>z min / max</label><div class="pair"><input type="text" id="o-zmin" value="${esc(boundText(o.z_min))}" aria-label="z min"><input type="text" id="o-zmax" value="${esc(boundText(o.z_max))}" aria-label="z max"></div></div>
+      <div class="opt"><span></span><div class="pair"><button id="pick-zmin" title="Set z min by clicking the coronal or sagittal view">Pick min</button><button id="pick-zmax" title="Set z max by clicking the coronal or sagittal view">Pick max</button></div></div>
+    </details>
+    <p class="small">Cuts keep voxels with coordinate ≥ min and ≤ max (atlas mm). y is front (+) to back (−).</p>
+    <div class="pair"><button id="o-clear">Untick all</button><button id="o-tojson">Edit as JSON</button></div>`}
+    <div class="pair" style="margin-top:8px"><button id="o-dup">Duplicate</button><button id="o-del" style="color:var(--err)">Delete region</button></div>`;
+  const parseBound = s => { s = String(s).trim(); if (!s) return null; if (/^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(s)) return Number(s); try { return JSON.parse(s); } catch { return undefined; } };
+  $('o-name').onchange = e => { const v = e.target.value.trim(); if (!v || regions.some((x, i) => i !== active && norm(x.name) === norm(v))){ note('Region names must be unique and not empty.', 'err'); e.target.value = r.name; return; } r.name = v; changed(); };
+  $('o-group').onchange = e => { r.group = e.target.value.trim(); changed(); };
+  if (!advanced){
+    $('o-hemi').value = o.hemisphere || 'both';
+    $('o-hemi').onchange = e => { o.hemisphere = e.target.value; changed(); };
+    $('o-mw').onchange = e => { o.midline_within = num(e.target.value); if (o.midline_within == null) delete o.midline_within; changed(); };
+    $('o-mb').onchange = e => { o.midline_beyond = num(e.target.value); if (o.midline_beyond == null) delete o.midline_beyond; changed(); };
+    for (const [id, key] of [['o-ymin','y_min'],['o-ymax','y_max'],['o-xmin','x_min'],['o-xmax','x_max'],['o-zmin','z_min'],['o-zmax','z_max']])
+      $(id).onchange = e => { const v = parseBound(e.target.value); if (v === undefined){ note(`Could not read ${key}: give a number in mm.`, 'err'); return; } if (v == null) delete o[key]; else o[key] = v; changed(); };
+    for (const key of ['y_min','y_max','z_min','z_max']) $('pick-' + key.replace('_', '')).onclick = () => { picking = picking === key ? null : key; updatePickHint(); };
+    $('o-clear').onclick = () => { r.leaves = new Set(); changed(); };
+    $('o-tojson').onclick = () => { r.raw = toSelector(r); changed(true); };
+  } else {
+    $('o-applyjson').onclick = () => { try { r.raw = JSON.parse($('o-json').value); changed(); } catch (e){ note('JSON error: ' + e.message, 'err'); } };
+    $('o-simplify').onclick = () => { const n = fromSelector(r.name, r.raw, r.color, r.group); if (n.raw != null){ note('These rules cannot be shown as ticked structures; keep editing the JSON.', 'warn'); return; } Object.assign(r, n); changed(true); };
+  }
+  $('o-dup').onclick = () => { const c = structuredClone({...r, leaves: r.leaves ? [...r.leaves] : null}); c.leaves = c.leaves ? new Set(c.leaves) : null;
+    let k = 2; while (regions.some(x => norm(x.name) === norm(`${r.name} ${k}`))) k++; c.name = `${r.name} ${k}`; regions.splice(active + 1, 0, c); active++; changed(true); };
+  $('o-del').onclick = () => { if (!confirm(`Delete region '${r.name}'?`)) return; regions.splice(active, 1); active = Math.min(active, regions.length - 1); changed(true); };
+}
+let picking = null;
+function updatePickHint(){ $('pickHint').textContent = picking ? `Click the ${picking[0] === 'y' ? 'sagittal or horizontal' : 'coronal or sagittal'} view to set ${picking} for '${regions[active]?.name}'. (Press Esc to cancel.)` : '';
+  for (const k of ['ymin','ymax','zmin','zmax']){ const b = $('pick-' + k); if (b) b.classList.toggle('on', picking === k.slice(0, 1) + '_' + k.slice(1)); } }
+addEventListener('keydown', e => { if (e.key === 'Escape' && picking){ picking = null; updatePickHint(); } });
+
+// ------------------------------------------------------------------ UI: structure tree
+const roots = [...S.values()].filter(s => s.parent == null || !S.has(s.parent) || s.parent === s.id).sort((a, b) => a.id - b.id);
+for (const v of children.values()) v.sort((a, b) => S.get(a).name.toLowerCase().localeCompare(S.get(b).name.toLowerCase()));
+const open = new Set(roots.map(r => r.id));
+for (const r of roots) for (const c of children.get(r.id) || []){ open.add(c); for (const g of children.get(c) || []) if (brainLeaves(g)) open.add(g); }
+function treeRows(){
+  const q = norm($('search').value);
+  const hit = id => { const s = S.get(id); return norm(s.name).includes(q) || (s.acronym && norm(s.acronym).includes(q)); };
+  const show = new Map();
+  const visit = id => { if (!leavesOf(id).size) return false; let any = !q || hit(id); for (const c of children.get(id) || []) if (visit(c)) any = true; show.set(id, any); return any; };
+  for (const r of roots) visit(r.id);
+  const rows = [];
+  const walk = (id, d) => { if (!show.get(id)) return; const kids = (children.get(id) || []).filter(c => show.get(c));
+    rows.push([id, d, kids.length > 0]); if (kids.length && (q || open.has(id))) for (const c of kids) walk(c, d + 1); };
+  for (const r of roots) walk(r.id, 0);
+  return [rows, q ? hit : () => false];
+}
+function renderTree(){
+  const [rows, hit] = treeRows();
+  const r = regions[active], L = r && r.leaves ? r.leaves : null, dis = !r || r.raw != null;
+  $('tree').innerHTML = rows.map(([id, d, kids]) => {
+    const s = S.get(id), lv = leavesOf(id); let n = 0; if (L) for (const l of lv) if (L.has(l)) n++;
+    const st = n === 0 ? '' : n === lv.size ? 'checked' : 'data-mixed="1"';
+    const sw = s.color ? `<span class="sw" style="background:${esc(s.color)}"></span>` : '';
+    const nonbrain = brainLeaves(id) === 0 ? ' <span class="acr">(not brain tissue)</span>' : '';
+    return `<div class="node${hit(id) ? ' hit' : ''}" style="padding-left:${d * 14}px" role="treeitem" aria-level="${d + 1}"${kids ? ` aria-expanded="${open.has(id)}"` : ''}>
+      ${kids ? `<button class="tw" data-t="${id}" aria-label="${open.has(id) ? 'Collapse' : 'Expand'} ${esc(s.name)}">${open.has(id) || $('search').value ? '▾' : '▸'}</button>` : '<span class="sp"></span>'}
+      <label title="${esc(s.name)} (id ${id}, ${lv.size} label${lv.size === 1 ? '' : 's'})"><input type="checkbox" data-c="${id}" ${st} ${dis ? 'disabled' : ''}>${sw}<span class="n">${esc(s.name)}</span>${s.acronym ? `<span class="acr">${esc(s.acronym)}</span>` : ''}${nonbrain}</label></div>`;
+  }).join('');
+  for (const cb of $('tree').querySelectorAll('input[data-mixed]')) cb.indeterminate = true;
+}
+$('tree').addEventListener('click', e => {
+  const t = e.target.closest('[data-t]'); if (t){ const id = +t.dataset.t; open.has(id) ? open.delete(id) : open.add(id); renderTree(); return; }
+});
+$('tree').addEventListener('change', e => {
+  const c = e.target.closest('[data-c]'); const r = regions[active]; if (!c || !r || r.raw != null) return;
+  const lv = leavesOf(+c.dataset.c); let all = true; for (const l of lv) if (!r.leaves.has(l)){ all = false; break; }
+  for (const l of lv) all ? r.leaves.delete(l) : r.leaves.add(l);
+  changed();
+});
+let searchT; $('search').addEventListener('input', () => { clearTimeout(searchT); searchT = setTimeout(renderTree, 120); });
+$('expandBtn').onclick = () => { for (const s of S.values()) if (children.has(s.id)) open.add(s.id); renderTree(); };
+$('collapseBtn').onclick = () => { open.clear(); for (const r of roots) open.add(r.id); renderTree(); };
+
+// ------------------------------------------------------------------ preview drawing
+const [LO, HI] = [AT.crop_lo, AT.crop_hi];
+const pos = {i: Math.round((LO[0] + HI[0]) / 2), j: Math.round((LO[1] + HI[1]) / 2), k: Math.round((LO[2] + HI[2]) / 2)};
+{ const half = (XS[HI[0]] - XS[LO[0]]) / 2, target = MID - 0.25 * half; let best = pos.i;
+  for (let i = LO[0]; i <= HI[0]; i++) if (Math.abs(XS[i] - target) < Math.abs(XS[best] - target)) best = i; pos.i = best; }
+const VIEWS = {
+  cor: {sl: 'j', w: HI[0] - LO[0] + 1, h: HI[2] - LO[2] + 1, at: (u, v) => [LO[0] + u, pos.j, HI[2] - v]},
+  sag: {sl: 'i', w: HI[1] - LO[1] + 1, h: HI[2] - LO[2] + 1, at: (u, v) => [pos.i, HI[1] - u, HI[2] - v]},
+  axi: {sl: 'k', w: HI[1] - LO[1] + 1, h: HI[0] - LO[0] + 1, at: (u, v) => [HI[0] - v, HI[1] - u, pos.k]},
+};
+const SC = 3;
+// per-view zoom (1 = whole section) and centre in section pixels; wheel zooms at the pointer, drag pans,
+// double-click resets (the same conventions as NiiVue and most MRI viewers)
+const ZOOM = {}; for (const k of Object.keys(VIEWS)) ZOOM[k] = {z: 1, cx: VIEWS[k].w / 2, cy: VIEWS[k].h / 2};
+function win(key){ const V = VIEWS[key], Z = ZOOM[key], sw = V.w / Z.z, sh = V.h / Z.z;
+  const sx = Math.min(Math.max(Z.cx - sw / 2, 0), V.w - sw), sy = Math.min(Math.max(Z.cy - sh / 2, 0), V.h - sh);
+  return {sx, sy, sw, sh, kx: V.w * SC / sw, ky: V.h * SC / sh}; }
+const hex2rgb = h => { const x = parseInt(h.slice(1), 16); return [x >> 16 & 255, x >> 8 & 255, x & 255]; };
+function cssRGB(name){ const c = getComputedStyle(root).getPropertyValue(name).trim(); return c.startsWith('#') ? hex2rgb(c.length === 4 ? '#' + [...c.slice(1)].map(x => x + x).join('') : c) : [200, 200, 200]; }
+function drawView(key){
+  const V = VIEWS[key], cv = $('cv-' + key);
+  cv.width = V.w * SC; cv.height = V.h * SC;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(V.w, V.h), d = img.data;
+  const tissue = cssRGB('--tissue'), other = cssRGB('--other'), ink = cssRGB('--ink');
+  const cols = regions.map(r => hex2rgb(r.color));
+  const paintAt = (u, v) => { if (u < 0 || v < 0 || u >= V.w || v >= V.h) return -1; const [i, j, k] = V.at(u, v); return PAINT[vix(i, j, k)]; };
+  for (let v = 0; v < V.h; v++) for (let u = 0; u < V.w; u++){
+    const [i, j, k] = V.at(u, v), x = vix(i, j, k), p = (v * V.w + u) * 4, pk = PAINT[x];
+    let c = null;
+    if (pk > 0){ c = cols[pk - 1];
+      if (paintAt(u - 1, v) !== pk || paintAt(u + 1, v) !== pk || paintAt(u, v - 1) !== pk || paintAt(u, v + 1) !== pk) c = c.map((q, n) => Math.round(q * 0.55 + ink[n] * 0.2)); }
+    else if (BRAIN[x]) c = tissue; else if (LAB[x]) c = other;
+    if (c){ d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = 255; }
+  }
+  const tmp = new OffscreenCanvas(V.w, V.h); tmp.getContext('2d').putImageData(img, 0, 0);
+  const W = win(key);
+  ctx.imageSmoothingEnabled = false; ctx.drawImage(tmp, W.sx, W.sy, W.sw, W.sh, 0, 0, cv.width, cv.height);
+  // crosshairs for the other two sections and the active region's cuts (section px -> canvas px)
+  const cxp = u => (u + 0.5 - W.sx) * W.kx, cyp = v => (v + 0.5 - W.sy) * W.ky;
+  ctx.lineWidth = 1;
+  const vline = (u, col, dash) => { const x = cxp(u); ctx.strokeStyle = col; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); ctx.setLineDash([]); };
+  const hline = (v, col, dash) => { const y = cyp(v); ctx.strokeStyle = col; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); ctx.setLineDash([]); };
+  const cross = getComputedStyle(root).getPropertyValue('--ink2').trim(), dsh = [3, 3];
+  if (key === 'cor'){ vline(pos.i - LO[0], cross, dsh); hline(HI[2] - pos.k, cross, dsh); }
+  if (key === 'sag'){ vline(HI[1] - pos.j, cross, dsh); hline(HI[2] - pos.k, cross, dsh); }
+  if (key === 'axi'){ vline(HI[1] - pos.j, cross, dsh); hline(HI[0] - pos.i, cross, dsh); }
+  const r = regions[active];
+  if (r && r.raw == null){
+    const acc = getComputedStyle(root).getPropertyValue('--acc').trim();
+    for (const kk of ['y_min', 'y_max']){ const t = r.opts[kk]; if (typeof t !== 'number' || key === 'cor') continue;
+      vline(HI[1] - (t - YS[0]) / AT.vox[1], acc, [6, 3]); }
+    for (const kk of ['z_min', 'z_max']){ const t = r.opts[kk]; if (typeof t !== 'number' || key === 'axi') continue;
+      hline(HI[2] - (t - ZS[0]) / AT.vox[2], acc, [6, 3]); }
+  }
+  $('lab-' + key).textContent = (key === 'cor' ? `y = ${YS[pos.j].toFixed(2)} mm` : key === 'sag' ? `x = ${XS[pos.i].toFixed(2)} mm (${XS[pos.i] < MID ? 'left' : 'right'})` : `z = ${ZS[pos.k].toFixed(2)} mm`)
+    + (ZOOM[key].z > 1 ? ` · ${ZOOM[key].z.toFixed(1)}×` : '');
+}
+function draw(){ for (const k of Object.keys(VIEWS)) drawView(k); }
+for (const [key, axis, lo, hi] of [['cor', 'j', LO[1], HI[1]], ['sag', 'i', LO[0], HI[0]], ['axi', 'k', LO[2], HI[2]]]){
+  const s = $('sl-' + key); s.min = lo; s.max = hi; s.value = pos[axis];
+  s.oninput = () => { pos[axis] = +s.value; draw(); };
+}
+function srcAt(key, ev){
+  const cv = $('cv-' + key), b = cv.getBoundingClientRect(), W = win(key);
+  return [W.sx + (ev.clientX - b.left) / b.width * W.sw, W.sy + (ev.clientY - b.top) / b.height * W.sh];
+}
+function voxelAt(key, ev){
+  const V = VIEWS[key], [fu, fv] = srcAt(key, ev), u = Math.floor(fu), v = Math.floor(fv);
+  if (u < 0 || v < 0 || u >= V.w || v >= V.h) return null; return V.at(u, v);
+}
+for (const key of Object.keys(VIEWS)){
+  const cv = $('cv-' + key);
+  let drag = null;
+  cv.addEventListener('wheel', ev => { ev.preventDefault(); const Z = ZOOM[key], [fu, fv] = srcAt(key, ev);
+    const nz = Math.min(12, Math.max(1, Z.z * (ev.deltaY < 0 ? 1.25 : 0.8)));
+    Z.cx = fu + (Z.cx - fu) * Z.z / nz; Z.cy = fv + (Z.cy - fv) * Z.z / nz; Z.z = nz; drawView(key); }, {passive: false});
+  cv.addEventListener('pointerdown', ev => { drag = {x: ev.clientX, y: ev.clientY, moved: false, cx: ZOOM[key].cx, cy: ZOOM[key].cy}; });
+  cv.addEventListener('dblclick', () => { Object.assign(ZOOM[key], {z: 1, cx: VIEWS[key].w / 2, cy: VIEWS[key].h / 2}); drawView(key); });
+  addEventListener('pointerup', () => { setTimeout(() => { drag = null; }, 0); });
+  cv.addEventListener('mousemove', ev => {
+    if (drag && (ev.buttons & 1) && ZOOM[key].z > 1){ const b = cv.getBoundingClientRect(), W = win(key);
+      const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+      if (drag.moved){ ZOOM[key].cx = drag.cx - dx / b.width * W.sw; ZOOM[key].cy = drag.cy - dy / b.height * W.sh; drawView(key); return; } }
+    const q = voxelAt(key, ev); if (!q) return; const [i, j, k] = q, x = vix(i, j, k);
+    const s = S.get(LAB[x]), pk = PAINT[x];
+    $('readout').innerHTML = `x ${XS[i].toFixed(2)}, y ${YS[j].toFixed(2)}, z ${ZS[k].toFixed(2)} mm<br>${s ? `<b>${esc(s.name)}</b>${s.acronym ? ' (' + esc(s.acronym) + ')' : ''}${BRAIN[x] ? '' : ' · not brain tissue'}` : 'outside the atlas'}${pk ? `<br>Region: <span class="sw" style="background:${esc(regions[pk - 1].color)}"></span>${esc(regions[pk - 1].name)}` : ''}`; });
+  cv.addEventListener('click', ev => { if (drag && drag.moved) return; const q = voxelAt(key, ev); if (!q) return; const [i, j, k] = q;
+    if (picking && regions[active]){
+      const ax = picking[0]; const val = ax === 'y' ? YS[j] : ZS[k];
+      if ((ax === 'y' && key === 'cor') || (ax === 'z' && key === 'axi')){ note(`Pick ${picking} on the ${ax === 'y' ? 'sagittal or horizontal' : 'coronal or sagittal'} view.`, 'warn'); return; }
+      regions[active].opts[picking] = val; picking = null; updatePickHint(); changed(true); return;
+    }
+    if (key !== 'cor') pos.j = j; if (key !== 'sag') pos.i = i; if (key !== 'axi') pos.k = k;
+    $('sl-cor').value = pos.j; $('sl-sag').value = pos.i; $('sl-axi').value = pos.k; draw(); });
+}
+
+// ------------------------------------------------------------------ summary, commands, persistence
+function renderStats(){
+  $('stats').innerHTML = regions.map((r, i) => { const R = RESULTS[i] || {};
+    const notes = R.err ? `<span class="err">${esc(R.err)}</span>` : R.n === 0 ? '<span class="warn">selects no brain voxels</span>'
+      : R.lost ? `<span class="warn">${R.lost} voxels shared with ${esc(regions[R.lostTo]?.name || '?')} (kept by the smaller region)</span>` : '';
+    return `<tr><td><span class="sw" style="background:${esc(r.color)}"></span>${esc(r.name)}</td><td class="num">${R.kept ?? ''}</td><td class="num">${R.kept != null ? (R.kept * AT.voxel_volume).toFixed(2) : ''}</td><td>${notes}</td></tr>`; }).join('');
+  const atl = /^(sigma|fischer344|whs)$/.test(AT.name) ? AT.name : 'PARENT_ATLAS';
+  $('cmd1').textContent = `ratmap make-atlas my_regions.json -o my_atlas --atlas ${atl}`;
+  $('cmd2').textContent = `ratmap slices values.csv --atlas my_atlas -o figure`;
+}
+const KEY = `ratmap-builder:${AT.name}:${AT.shape.join('x')}`;
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({rs: regionSet(), active})); } catch {} }
+function renderAll(){ renderRegions(); renderOpts(); renderTree(); renderStats(); draw(); updatePickHint(); }
+let evalT;
+function changed(now){ save(); clearTimeout(evalT); const run = () => { evaluate(); renderAll(); }; now ? run() : (evalT = setTimeout(run, 120)); if (!now){ renderRegions(); renderTree(); } }
+
+$('copy1').onclick = () => navigator.clipboard?.writeText($('cmd1').textContent).then(() => note('Copied.'));
+$('copy2').onclick = () => navigator.clipboard?.writeText($('cmd2').textContent).then(() => note('Copied.'));
+$('exportBtn').onclick = () => {
+  const bad = RESULTS.filter(r => r.err || !r.n).length;
+  if (!regions.length){ note('Add a region first.', 'warn'); return; }
+  if (bad) note(`${bad} region(s) have errors or no voxels; they are exported as they are.`, 'warn');
+  const blob = new Blob([JSON.stringify(regionSet(), null, 2) + '\n'], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my_regions.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  try { loadRegionSet(JSON.parse(await f.text())); note(`Loaded ${regions.length} regions from ${f.name}.`); } catch (err){ note('Could not load: ' + err.message, 'err'); }
+  e.target.value = ''; };
+$('resetBtn').onclick = () => { if (regions.length && !confirm('Remove all regions?')) return; regions = []; active = -1; groups = {}; changed(true); };
+for (const name of Object.keys(D.presets || {})){ const o = document.createElement('option'); o.value = name; o.textContent = name; $('preset').append(o); }
+$('preset').onchange = e => { const p = D.presets[e.target.value]; if (p){ if (!regions.length || confirm('Replace your regions with this preset?')) loadRegionSet(structuredClone(p)); } e.target.value = ''; };
+
+$('atlasline').textContent = `${AT.title} · ${NX}×${NY}×${NZ} voxels at ${AT.vox.map(v => +v.toFixed(4)).join('×')} mm · ratmap ${D.version}`;
+let restored = false;
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.rs && Object.keys(s.rs.regions || {}).length && !D.initial){ loadRegionSet(s.rs); active = Math.min(s.active ?? 0, regions.length - 1); restored = true; } } catch {}
+if (D.initial) loadRegionSet(D.initial);
+else if (!restored){ regions = []; active = -1; }
+evaluate(); renderAll();
+if (restored) note('Restored your work from this browser.');
+
+// programmatic access (scripting and tests)
+window.ratmapBuilder = {
+  load: rs => loadRegionSet(rs),
+  regionSet: () => regionSet(),
+  counts: () => Object.fromEntries(regions.map((r, i) => [r.name, RESULTS[i]?.err ? null : RESULTS[i]?.n])),
+  kept: () => Object.fromEntries(regions.map((r, i) => [r.name, RESULTS[i]?.kept])),
+  errors: () => Object.fromEntries(regions.map((r, i) => [r.name, RESULTS[i]?.err])),
+  tick: (structure, on = true) => { const r = regions[active]; for (const l of lookup(structure)) on ? r.leaves.add(l) : r.leaves.delete(l); changed(true); },
+  add: name => { $('addBtn').click(); if (name) regions[active].name = name; changed(true); },
+  setOpt: (k, v) => { regions[active].opts[k] = v; changed(true); },
+  ready: true,
+};
+})().catch(e => { document.getElementById('atlasline').textContent = 'The builder could not start: ' + e.message + ' (it needs a recent Chrome, Edge, Firefox or Safari).'; console.error(e); });
+</script>
+</body>
+</html>

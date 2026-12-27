@@ -34,3 +34,4 @@ out/
 *.tiff
 *.tif
 !src/ratmap/data/atlases/*/labels.nii.gz
+!src/ratmap/data/atlases/*/template.nii.gz

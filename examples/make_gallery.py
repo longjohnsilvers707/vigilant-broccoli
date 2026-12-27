@@ -68,7 +68,7 @@ def palette_strip(path, y_mm=-4.0):
         ax.set_axis_off()
         sm = plt.cm.ScalarMappable(norm=hm.scale.norm, cmap=hm.scale.cmap)
         cb = fig.colorbar(sm, cax=axes[1, c], orientation="horizontal")
-        ticks = [t for t, lab in zip(hm.scale.ticks, hm.scale.tick_labels)]
+        ticks = list(hm.scale.ticks)
         labs = list(hm.scale.tick_labels)
         if len(ticks) > 5:  # binned: label every other edge, keeping the middle (1x)
             mid = len(ticks) // 2
@@ -96,6 +96,17 @@ def main(do_3d=True):
                       formats=("png",), dpi=DPI)
     if do_3d:
         made += hm.views(OUT / "dissection_3d", title="Same data in 3D", formats=("png",), dpi=DPI)
+
+    # 1b. same data over the SIGMA T2 template
+    made += hm.slices(OUT / "underlay_sigma", title="With the atlas MRI underneath (--underlay template)",
+                      formats=("png",), dpi=DPI, underlay="template")
+
+    # 1c. a mini atlas built from the dissection preset, drawn as its own atlas
+    mini = ratmap.derive_atlas("sigma", "sigma-dissection", name="my_dissection")
+    hm2 = ratmap.Heatmap.from_csv(ex("dissection_synthetic.csv"), mini, groups=("control", "treated"),
+                                  mode="categorical")
+    made += hm2.slices(OUT / "mini_atlas", title="A mini atlas: your own dissection regions (ratmap make-atlas)",
+                       formats=("png",), dpi=DPI, coronal=4)
 
     # 2. one CSV, two atlases
     for atlas in ("sigma", "fischer344"):
