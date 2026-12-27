@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ratmap"
+version = "0.1.0"
+description = "Regional heatmaps on rat brain atlases: publication 2D slice figures, 3D renders and interactive web viewers from a CSV of region values."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Pranesh Rajeshkannan" }]
+keywords = ["rat", "brain atlas", "heatmap", "neuroscience", "MRI", "SIGMA", "Waxholm", "visualization"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.9",
+    "nibabel>=4",
+    "matplotlib>=3.6",
+    "scikit-image>=0.20",
+]
+
+[project.optional-dependencies]
+3d = ["pyvista>=0.42"]
+whs = ["tifffile>=2023.1"]
+all = ["pyvista>=0.42", "tifffile>=2023.1"]
+dev = ["pytest>=7", "ruff>=0.4", "pyvista>=0.42", "tifffile>=2023.1"]
+
+[project.scripts]
+ratmap = "ratmap.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/longjohnsilvers707/vigilant-broccoli"
+Issues = "https://github.com/longjohnsilvers707/vigilant-broccoli/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ratmap = ["data/atlases/*/*", "data/presets/*.json", "data/web/*.html", "data/examples/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["render3d: needs PyVista with an off-screen OpenGL context (run with RATMAP_TEST_3D=1)"]
+filterwarnings = ["ignore:Setting the shape on a NumPy array:DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "E731"]

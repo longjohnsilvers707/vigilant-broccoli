@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="__THEME__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="ratmap __VERSION__">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#ffffff;--ink:#15181c;--ink2:#5b6470;--stage:#f4f5f7;--line:#dfe3e8;--btn:#ffffff;--hov:#eef1f4;--acc:#a3242a;--tipbg:#15181c;--tipink:#ffffff}
+:root[data-theme=dark]{--bg:#121417;--ink:#eceff2;--ink2:#a0a8b3;--stage:#1b1f24;--line:#2c323a;--btn:#20252c;--hov:#262c34;--acc:#ff7b7f;--tipbg:#eceff2;--tipink:#15181c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{max-width:1240px;margin:0 auto;padding:26px 20px 6px;border-bottom:1px solid var(--line)}
+h1{font-weight:600;font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:0 0 6px}
+header p{margin:0 0 14px;color:var(--ink2);max-width:80ch}
+main{max-width:1240px;margin:0 auto;padding:18px 20px 20px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px}
+#stage{position:relative;height:min(72vh,700px);min-height:380px;background:var(--stage);border:1px solid var(--line);border-radius:6px;overflow:hidden;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);font-size:14px;padding:20px;text-align:center}
+#tip{position:absolute;pointer-events:none;background:var(--tipbg);color:var(--tipink);border-radius:4px;padding:7px 10px;font-size:13px;line-height:1.4;opacity:0;transition:opacity .12s;max-width:260px}
+#tip b{display:block;font-size:14px;font-weight:600}
+#hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--ink2)}
+aside{display:flex;flex-direction:column;gap:20px}
+h2{font-size:13px;font-weight:600;margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+label.ctl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--acc);height:40px;margin:0}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:4px;min-height:40px;cursor:pointer}
+button:hover{background:var(--hov)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#list{display:flex;flex-direction:column;max-height:420px;overflow:auto}
+.row{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px;border-radius:4px;cursor:pointer;min-height:40px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;width:100%}
+.row:hover,.row.hot{background:var(--hov)}
+.row.off{opacity:.35}
+.sw{width:14px;height:14px;border-radius:2px;border:1px solid #0003}
+.nm{font-size:14px;line-height:1.2}
+.bar{display:block;height:3px;margin-top:5px;background:var(--ink2);opacity:.55}
+.fc{font-size:14px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.fc i{font-style:normal;color:var(--acc);font-weight:600;margin-left:4px}
+.scale{height:12px;border-radius:2px;border:1px solid var(--line)}
+.ticks{position:relative;height:20px;font-size:12px;color:var(--ink2);margin-top:3px;font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.legend-label{font-size:13px;color:var(--ink2);margin-top:4px}
+footer{max-width:1240px;margin:0 auto;padding:12px 20px 36px;color:var(--ink2);font-size:13px;border-top:1px solid var(--line)}
+footer p{margin:0 0 6px;max-width:110ch}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#stage{height:60vh}}
+@media(prefers-reduced-motion:reduce){#tip{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <p id="subtitle"></p>
+</header>
+<main>
+  <div id="stage">
+    <div id="load">Loading brain model…</div>
+    <div id="tip"></div>
+    <div id="hint">Drag to rotate · right-drag to pan · scroll to zoom · hover a region</div>
+  </div>
+  <aside>
+    <section>
+      <h2>Explode</h2>
+      <input id="explode" type="range" min="0" max="100" value="0" aria-label="Explode distance">
+      <label class="ctl">Brain outline <input id="shell" type="checkbox" checked></label>
+      <label class="ctl">Left hemisphere only <input id="half" type="checkbox"></label>
+      <label class="ctl">Auto-rotate <input id="spin" type="checkbox"></label>
+    </section>
+    <section>
+      <h2>View</h2>
+      <div class="views">
+        <button data-v="side">Side</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="iso">3/4</button>
+      </div>
+      <p style="margin:8px 0 0"><button id="png" style="width:100%">Save image (PNG)</button></p>
+    </section>
+    <section id="legend-sec">
+      <h2 id="legend-title">Colour scale</h2>
+      <div class="scale" id="scale"></div>
+      <div class="ticks" id="ticks"></div>
+    </section>
+    <section>
+      <h2 id="list-title">Regions (click to hide or show)</h2>
+      <div id="list"></div>
+    </section>
+  </aside>
+</main>
+<footer id="footer"></footer>
+
+<script id="ratmap-data" type="application/json">__DATA__</script>
+<script src="__THREE__"></script>
+<script src="__ORBIT__"></script>
+<script>
+(() => {
+const D = JSON.parse(document.getElementById('ratmap-data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stage = $('stage'), tip = $('tip');
+document.title = D.title;
+$('title').textContent = D.title;
+$('subtitle').textContent = D.subtitle || '';
+$('footer').innerHTML = D.notes.map(n => `<p>${esc(n)}</p>`).join('');
+
+if (D.legend){
+  $('legend-title').textContent = D.legend.label;
+  $('scale').style.background = `linear-gradient(90deg,${D.legend.stops.map((c, i) => `${c} ${(100 * i / (D.legend.stops.length - 1)).toFixed(1)}%`).join(',')})`;
+  $('ticks').innerHTML = D.legend.ticks.map(t => `<span style="left:${(100 * t.f).toFixed(2)}%">${esc(t.label)}</span>`).join('');
+} else {
+  $('legend-sec').remove();
+}
+
+if (typeof THREE === 'undefined' || typeof THREE.OrbitControls === 'undefined'){
+  $('load').textContent = 'The 3D library (three.js) could not be loaded. This page fetches it from a CDN, so it needs an internet connection, or regenerate it with a local copy (ratmap html --three-js).';
+  return;
+}
+
+const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 500);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.autoRotateSpeed = 1.2;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x555555, 0.7));
+const key = new THREE.DirectionalLight(0xffffff, 0.85); key.position.set(-1, 1.4, 0.6);
+camera.add(key); scene.add(camera);
+const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(1, -0.5, -1); camera.add(fill);
+
+const VIEWS = {side:[-1,0.15,0], top:[0,1,0.0001], front:[0,0.15,-1], iso:[-0.75,0.55,-0.6]};
+let dist = 48;
+function setView(name){
+  const d = new THREE.Vector3(...VIEWS[name]).normalize().multiplyScalar(dist);
+  camera.position.copy(d); controls.target.set(0, 0, 0); camera.up.set(0, 1, 0); controls.update();
+}
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+const state = {explode: 0, shell: true, half: false, spin: false, hidden: new Set()};
+const regions = D.regions;
+let meshes = [], shell = null, hot = null, listHot = null;
+
+function build(){
+  for (const r of D.meshes){
+    const g = new THREE.BufferGeometry();
+    const p = new Float32Array(r.p.length);
+    for (let k = 0; k < p.length; k++) p[k] = r.p[k] / 100;
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    g.setIndex(r.i);
+    g.computeVertexNormals(); g.computeBoundingBox();
+    if (r.k < 0){
+      shell = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x9aa3ad, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, roughness: 0.9}));
+      shell.renderOrder = 2; scene.add(shell);
+      const s = g.boundingBox.getSize(new THREE.Vector3()); dist = Math.max(s.x, s.y, s.z) * 1.9;
+      continue;
+    }
+    const reg = regions[r.k];
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: new THREE.Color(reg.color).convertSRGBToLinear(), roughness: 0.55, metalness: 0, side: THREE.DoubleSide, emissive: 0x000000}));
+    m.userData = {k: r.k, side: r.side, dir: g.boundingBox.getCenter(new THREE.Vector3())};
+    scene.add(m); meshes.push(m);
+  }
+}
+
+let shown = 0;
+function place(){
+  shown += (state.explode / 100 - shown) * 0.15;
+  for (const m of meshes){
+    const {dir, side} = m.userData;
+    const lateral = side === 'L' ? -1 : side === 'R' ? 1 : 0;
+    m.position.set(dir.x * shown * 1.1 + lateral * shown * 6, dir.y * shown * 1.1, dir.z * shown * 0.9);
+  }
+}
+function applyVisibility(){
+  for (const m of meshes) m.visible = !state.hidden.has(m.userData.k) && !(state.half && m.userData.side === 'R');
+  if (shell) shell.visible = state.shell;
+  controls.autoRotate = state.spin;
+  document.querySelectorAll('.row').forEach(r => r.classList.toggle('off', state.hidden.has(+r.dataset.k)));
+}
+
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let ptrPx = null;
+renderer.domElement.addEventListener('pointermove', e => {
+  const b = renderer.domElement.getBoundingClientRect();
+  ptrPx = [e.clientX - b.left, e.clientY - b.top];
+  ptr.set(ptrPx[0] / b.width * 2 - 1, -(ptrPx[1] / b.height) * 2 + 1);
+});
+renderer.domElement.addEventListener('pointerleave', () => { ptrPx = null; });
+function setHot(k){
+  if (hot === k) return;
+  hot = k;
+  for (const m of meshes) m.material.emissive.setHex(m.userData.k === k ? 0x3a3a3a : 0x000000);
+  document.querySelectorAll('.row').forEach(r => r.classList.toggle('hot', +r.dataset.k === k));
+}
+function pick(){
+  if (!ptrPx){ tip.style.opacity = 0; setHot(listHot); return; }
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(meshes.filter(m => m.visible), false)[0];
+  if (!hit){ tip.style.opacity = 0; setHot(listHot); return; }
+  const k = hit.object.userData.k, reg = regions[k];
+  setHot(k);
+  const side = hit.object.userData.side && !reg.hemisphere ? (hit.object.userData.side === 'L' ? ' (left)' : ' (right)') : '';
+  const sig = reg.sig && reg.sig !== 'ns' ? ' ' + esc(reg.sig) : '';
+  tip.innerHTML = `<b>${esc(reg.name)}${side}</b>${esc(reg.display)}${sig}${reg.detail ? '<br>' + esc(reg.detail) : ''}`;
+  tip.style.left = Math.min(ptrPx[0] + 14, stage.clientWidth - 270) + 'px';
+  tip.style.top = (ptrPx[1] + 14) + 'px';
+  tip.style.opacity = 1;
+}
+
+function renderList(){
+  const order = D.ranked ? [...regions.keys()].sort((a, b) => regions[b].value - regions[a].value) : [...regions.keys()];
+  const vals = regions.map(r => Math.abs(r.value - (D.center ?? 0))).filter(Number.isFinite);
+  const maxv = Math.max(...vals, 1e-9);
+  $('list').innerHTML = order.map(k => { const v = regions[k]; return `
+    <button class="row" data-k="${k}" aria-pressed="true">
+      <span class="sw" style="background:${esc(v.color)}"></span>
+      <span><span class="nm">${esc(v.name)}</span>${D.ranked ? `<span class="bar" style="width:${Math.max(2, Math.abs(v.value - (D.center ?? 0)) / maxv * 100)}%"></span>` : ''}</span>
+      <span class="fc">${esc(v.display)}${v.sig && v.sig !== 'ns' ? `<i>${esc(v.sig)}</i>` : ''}</span>
+    </button>`; }).join('');
+}
+$('list').addEventListener('click', e => {
+  const r = e.target.closest('.row'); if (!r) return;
+  const k = +r.dataset.k;
+  state.hidden.has(k) ? state.hidden.delete(k) : state.hidden.add(k);
+  r.setAttribute('aria-pressed', !state.hidden.has(k));
+  applyVisibility();
+});
+$('list').addEventListener('pointerover', e => { const r = e.target.closest('.row'); listHot = r ? +r.dataset.k : null; setHot(listHot); });
+$('list').addEventListener('pointerleave', () => { listHot = null; setHot(null); });
+$('explode').addEventListener('input', e => { state.explode = +e.target.value; });
+for (const id of ['shell', 'half', 'spin']) $(id).addEventListener('change', e => { state[id] = e.target.checked; applyVisibility(); });
+document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+$('png').addEventListener('click', () => {
+  renderer.render(scene, camera);
+  const a = document.createElement('a');
+  a.href = renderer.domElement.toDataURL('image/png');
+  a.download = (D.title || 'ratmap').replace(/[^\w.-]+/g, '_') + '.png';
+  a.click();
+});
+
+function loop(){
+  requestAnimationFrame(loop);
+  place(); controls.update(); pick();
+  renderer.render(scene, camera);
+}
+renderList();
+build();
+$('load').remove();
+resize(); setView('iso'); applyVisibility(); loop();
+})();
+</script>
+</body>
+</html>

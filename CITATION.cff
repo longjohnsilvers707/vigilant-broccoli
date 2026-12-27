@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use ratmap, please cite it as below, and also cite the atlas you used (see ATLASES.md)."
+title: "ratmap: regional heatmaps on rat brain atlases"
+type: software
+authors:
+  - family-names: Rajeshkannan
+    given-names: Pranesh
+version: 0.1.0
+date-released: 2026-12-26
+license: MIT
+repository-code: "https://github.com/longjohnsilvers707/vigilant-broccoli"
+keywords:
+  - rat
+  - brain atlas
+  - heatmap
+  - neuroscience
+  - MRI
+  - visualization
+references:
+  - type: article
+    title: "The SIGMA rat brain templates and atlases for multimodal MRI data analysis and visualization"
+    authors:
+      - family-names: Barrière
+        given-names: D. A.
+    journal: Nature Communications
+    volume: 10
+    start: 5699
+    year: 2019
+    doi: 10.1038/s41467-019-13575-7
+  - type: article
+    title: "An MRI-derived neuroanatomical atlas of the Fischer 344 rat brain"
+    authors:
+      - family-names: Goerzen
+        given-names: D.
+    journal: Scientific Reports
+    volume: 10
+    start: 6952
+    year: 2020
+    doi: 10.1038/s41598-020-63965-x
+  - type: article
+    title: "Waxholm Space atlas of the rat brain: a 3D atlas supporting cross-modal integration"
+    authors:
+      - family-names: Kleven
+        given-names: H.
+    journal: Nature Methods
+    volume: 20
+    start: 1822
+    year: 2023
+    doi: 10.1038/s41592-023-02034-3

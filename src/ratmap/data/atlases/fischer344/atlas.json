@@ -1,0 +1,67 @@
+{
+ "name": "fischer344",
+ "title": "Fischer 344 rat brain MRI atlas, v3",
+ "species": "Rattus norvegicus",
+ "strain": "Fischer 344",
+ "modality": "in vivo MRI average of 41 rats",
+ "citation": "Goerzen D, Fowler C, Devenyi GA, et al. An MRI-derived neuroanatomical atlas of the Fischer 344 rat brain. Sci Rep 10, 6952 (2020). Data: Zenodo 10.5281/zenodo.3700210.",
+ "doi": "10.1038/s41598-020-63965-x",
+ "url": "https://zenodo.org/records/3700210",
+ "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: block-mode downsampled from 60 um to 120 um, reoriented to RAS, hierarchy table rebuilt from the published sheet (substantia nigra moved from 'Hippocampal' to 'Midbrain', fimbria to 'Fibre Tract'; group names reworded, e.g. 'Cerebellar' -> 'Cerebellum').",
+ "brain_exclude": [
+  {
+   "match": [
+    "nerve"
+   ]
+  }
+ ],
+ "aliases": {
+  "Hippocampus": [
+   "Hippocampal CA Subfields",
+   "Dentate Gyrus"
+  ],
+  "Cortex": "Cortex",
+  "Thalamus": "Thalamus",
+  "Striatum": [
+   "Caudoputamen",
+   "Nucleus Accumbens"
+  ],
+  "Hypothalamus": "Hypothalamus",
+  "Cerebellum": "Cerebellum",
+  "Midbrain": [
+   "Midbrain",
+   "Superior Colliculus",
+   "Inferior Colliculus",
+   "Periaqueductal Grey",
+   "Substantia Nigra"
+  ],
+  "Brainstem": [
+   "Midbrain",
+   "Superior Colliculus",
+   "Inferior Colliculus",
+   "Periaqueductal Grey",
+   "Substantia Nigra",
+   "Pons",
+   "Hindbrain",
+   "Cochlear Nucleus"
+  ],
+  "White matter": "Fibre tracts",
+  "Corpus callosum": "Corpus Callosum/External Capsule",
+  "Ventricles": "Ventricular system",
+  "Olfactory bulb": "Olfactory Nuclei",
+  "Septum": [
+   "Medial Septum",
+   "Lateral Septum"
+  ]
+ },
+ "shape": [
+  143,
+  238,
+  105
+ ],
+ "resolution_mm": [
+  0.12,
+  0.12,
+  0.12
+ ]
+}

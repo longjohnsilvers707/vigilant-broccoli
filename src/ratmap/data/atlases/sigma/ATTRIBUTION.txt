@@ -1,0 +1,11 @@
+SIGMA in vivo rat brain atlas (anatomical)
+
+Barrière DA, Magalhães R, Novais A, et al. The SIGMA rat brain templates and atlases for multimodal MRI
+data analysis and visualization. Nat Commun 10, 5699 (2019). doi:10.1038/s41467-019-13575-7
+
+Redistributed in ratmap with the permission of the SIGMA authors. These data are not covered by ratmap's
+MIT licence. Please cite the paper above in any work that uses them.
+
+Files: labels.nii.gz (anatomical labels, int16, RAS, 0.15 mm), structures.csv (label names and colours from
+SIGMA; group hierarchy from the Waxholm Space v4 structure table, Kleven et al., Nat Methods 2023, whose
+label ids SIGMA shares), atlas.json (metadata).

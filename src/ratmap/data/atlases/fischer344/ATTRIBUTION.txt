@@ -1,0 +1,19 @@
+Fischer 344 rat brain MRI atlas, v3
+
+Goerzen D, Fowler C, Devenyi GA, Germann J, Madularu D, Chakravarty MM, Near J. An MRI-derived
+neuroanatomical atlas of the Fischer 344 rat brain. Sci Rep 10, 6952 (2020). doi:10.1038/s41598-020-63965-x
+Data: https://zenodo.org/records/3700210 (doi:10.5281/zenodo.3700210)
+
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Changes made for ratmap:
+  * block-mode downsampled from 60 um to 120 um (each 2x2x2 block takes its most common label);
+  * the x and z rows of the v3 NIfTI header swapped back (the header reports axis 0 as superior and axis 2
+    as right; the anatomy and the left/right label pairs show they are the other way round), then
+    reoriented to RAS;
+  * structure table rebuilt from Fischer344_Label_Hierarchy.xlsx: left/right labels grouped under one
+    structure, structures under the sheet's region groups; substantia nigra moved from "Hippocampal" to
+    "Midbrain", fimbria to "Fibre Tract"; group names reworded (e.g. "Cerebellar" -> "Cerebellum").
+
+These data are not covered by ratmap's MIT licence.

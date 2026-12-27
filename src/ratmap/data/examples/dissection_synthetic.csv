@@ -1,0 +1,11 @@
+region,control,treated,p
+Hippocampus,2.0,6.1,0.00008
+Anterior cortex,1.0,1.9,0.004
+Posterior cortex,1.5,1.9,0.21
+Thalamus,5.0,6.6,0.08
+Anterior basal ganglia,2.0,3.1,0.03
+Postoccipital lobe,6.0,8.0,0.12
+White matter,15.0,22.0,0.06
+Cerebellum,6.0,6.9,0.4
+Brainstem,2.5,2.3,0.7
+Vermis,5.0,4.4,0.5

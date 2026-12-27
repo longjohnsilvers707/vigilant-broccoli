@@ -1,0 +1,313 @@
+id,name,acronym,parent,color
+1,corticofugal tract and corona radiata,ic-cp-lfp-py,1004,#ff3427
+3,Subthalamic nucleus,STh,1079,#0000ff
+4,Molecular cell layer of the cerebellum,Cb-m,1047,#ffff01
+5,"Cerebellum, unspecified",Cb-u,1047,#00ffff
+6,alveus of the hippocampus,alv,1003,#ff00ff
+7,inferior cerebellar peduncle,icp,1010,#34ff0d
+10,Cingulate area 2,Cg2,1018,#1d68eb
+32,Entopeduncular nucleus,EP,1028,#1ae7ff
+33,"Ventricular system, unspecified",V-u,1048,#022cff
+34,"medial lemniscus, unspecified",ml-u,1005,#d4ff00
+35,"facial nerve, unspecified",7n-u,1007,#ff19f0
+36,"anterior commissure, anterior limb",aca,1002,#7cfc00
+37,"anterior commissure, posterior limb",acp,1002,#ffba00
+38,ventral hippocampal commissure,vhc,1003,#ae00e8
+40,Septal region,Sep,1079,#ff0800
+41,optic nerve,2n,1008,#30da00
+42,optic tract and optic chiasm,opt-och,1008,#267eff
+43,Pineal gland,PG,1083,#daaa3e
+45,Spinal cord,SpC,10000,#86ff5a
+46,commissure of the superior colliculus,csc,1009,#21e6ff
+47,"Brainstem, unspecified",BS-u,1097,#9953ff
+48,"Hypothalamic region, unspecified",HTh-u,1034,#e278a1
+50,Superficial gray layer of the superior colliculus,SuG,1038,#5600dd
+51,Periaqueductal gray,PAG,1039,#07ff59
+52,fornix,f,1003,#15c0ff
+53,mammillotegmental tract,mtg,1006,#eeba00
+54,commissural stria terminalis,cst,1006,#adff2f
+55,Deeper layers of the superior colliculus,SuD,1038,#e1970f
+56,Periventricular gray,PVG,1101,#eb57ff
+57,genu of the facial nerve,g7,1007,#faf4f7
+58,Pontine nuclei,Pn,1100,#00d70b
+59,fimbria of the hippocampus,fi,1003,#00ff1d
+60,fasciculus retroflexus,fr,1006,#f44345
+61,stria medullaris thalami,sm,1006,#00ff00
+62,stria terminalis,st,1006,#ee7533
+63,posterior commissure,pc,1001,#ff00da
+64,Glomerular layer of the accessory olfactory bulb,GlA,1020,#0f6de6
+65,Glomerular layer of the olfactory bulb,Gl,1020,#ffe300
+66,"Olfactory bulb, unspecified",OB-u,1020,#ff8700
+67,corpus callosum and associated subcortical white matter,cc-ec-cing-dwm,1001,#ff6e00
+68,brachium of the superior colliculus,bsc,1009,#bc20ad
+69,"inferior colliculus, commissure",cic,1009,#ff2a27
+70,Central canal,CC,1048,#27f4fd
+71,Interpeduncular nucleus,IP,1039,#3fc0ff
+72,ascending fibers of the facial nerve,asc7,1007,#b31c35
+73,"anterior commissure, intrabulbar part",aci,1002,#ff4fce
+74,Inferior olive,IO,1101,#00f60e
+75,Spinal trigeminal nucleus,Sp5n,1101,#5bf1ff
+76,spinal trigeminal tract,,1011,#fa8072
+77,Frontal association cortex,FrA,1061,#ced307
+78,middle cerebellar peduncle,mcp,1010,#86cc4c
+79,transverse fibers of the pons,tfp,1010,#80aaff
+80,habenular commissure,hbc,1006,#45ebca
+81,Nucleus of the stria medullaris,SMn,1083,#de07ed
+82,"Basal forebrain region, unspecified",BFR-u,1079,#e1f00d
+83,supraoptic decussation,sox,1008,#faaa40
+84,medial lemniscus decussation,mlx,1005,#4196ff
+85,pyramidal decussation,pyx,1004,#7209d4
+93,Bed nucleus of the stria terminalis,BNST,1079,#0008b6
+94,Pretectal region,PRT,1096,#ff571e
+95,Cornu ammonis 3,CA3,1022,#a5836b
+96,Dentate gyrus,DG,1021,#5b2d0a
+97,Cornu ammonis 2,CA2,1022,#ffff00
+98,Cornu ammonis 1,CA1,1022,#d9680d
+99,Fasciola cinereum,FC,1021,#ff0000
+100,Subiculum,SUB,1021,#ffc000
+108,Postrhinal cortex,POR,1023,#287082
+109,Presubiculum,PrS,1023,#507baf
+110,Parasubiculum,PaS,1023,#173660
+112,Perirhinal area 35,PER35,1024,#cd33ff
+113,Perirhinal area 36,PER36,1024,#7030a0
+114,Medial entorhinal cortex,MEC,1025,#7abb33
+115,Lateral entorhinal cortex,LEC,1025,#5a6f2f
+119,Vestibular apparatus,VeA,1049,#009037
+120,Cochlea,Co,1049,#00ff1c
+121,Cochlear nerve,8cn,1049,#fd9400
+122,Vestibular nerve,8vn,1049,#fd3200
+123,"Ventral cochlear nucleus, granule cell layer",GCL,1043,#000cff
+125,4th ventricle,4V,1048,#341d90
+126,"Dorsal cochlear nucleus, molecular layer",DCNM,1044,#5c9cd3
+127,"Dorsal cochlear nucleus, fusiform and granule layer",DCNFG,1044,#00509c
+128,"Dorsal cochlear nucleus, deep core",DCND,1044,#c5eeff
+129,acoustic striae,as,1011,#ffd900
+130,trapezoid body,tz,1011,#d5ff00
+131,Nucleus of the trapezoid body,NTB,1045,#00ff51
+132,Superior paraolivary nucleus,SPN,1045,#00eeff
+133,Medial superior olive,MSO,1045,#dbef3d
+134,Lateral superior olive,LSO,1045,#234cbe
+135,Superior periolivary region,SPR,1045,#019915
+136,Ventral periolivary nuclei,VPO,1045,#00aeff
+137,"Lateral lemniscus, ventral nucleus",VLL,1046,#ff0073
+138,"Lateral lemniscus, intermediate nucleus",ILL,1046,#ab105b
+139,"Lateral lemniscus, dorsal nucleus",DLL,1046,#6c125b
+140,"lateral lemniscus, commissure",ll-c,1012,#ff1d00
+141,"lateral lemniscus, unspecified",ll-u,1012,#ffa600
+142,"Inferior colliculus, dorsal cortex",DCIC,1037,#ceff8e
+143,"Inferior colliculus, central nucleus",CNIC,1037,#00eefe
+145,"Inferior colliculus, external cortex",ECIC,1037,#3088cb
+146,"inferior colliculus, brachium",bic,1009,#b03a48
+150,"Medial geniculate body, marginal zone",MG-mz,1032,#ff2ff2
+151,Primary auditory area,Au1,1019,#ffd700
+152,"Secondary auditory area, dorsal part",Au2-d,1073,#f0ffff
+153,"Secondary auditory area, ventral part",Au2-v,1073,#d8bfd8
+157,"external medullary lamina, auditory radiation",eml-ar,1051,#f49cff
+158,"Ventral cochlear nucleus, anterior part",AVCN,1043,#2298ff
+159,"Ventral cochlear nucleus, posterior part",PVCN,1043,#00e6cf
+160,"Ventral cochlear nucleus, cap area",Cap,1043,#00ff6a
+162,Spiral ganglion,SpG,1049,#b9ffe9
+163,Nucleus sagulum,Sag,1096,#63cd00
+164,"Reticular (pre)thalamic nucleus, auditory segment",RT-a,1033,#6e00ff
+180,lateral olfactory tract,lot,1050,#ff00dd
+181,"Piriform cortex, layer 1",PIR1,1056,#00ccff
+182,"Piriform cortex, layer 2",PIR2,1056,#0000fe
+183,"Piriform cortex, layer 3",PIR3,1056,#a578dd
+184,"Nucleus accumbens, core",NAc-c,1077,#e6d8fa
+187,"Substantia nigra, reticular part",SN-r,1098,#63c512
+188,"Substantia nigra, compact part",SN-c,1098,#ffff7f
+189,"Substantia nigra, lateral part",SN-l,1098,#009f9f
+192,"Nucleus accumbens, shell",NAc-sh,1077,#582f6c
+193,Ventral pallidum,VP,1028,#00a2ff
+195,"Globus pallidus external, medial part",GPe-m,1078,#ff55ff
+196,Ventral tegmental area,VTA,1039,#7fffd4
+197,Caudate putamen,CPu,1076,#814f9b
+198,"Globus pallidus external, lateral part",GPe-l,1078,#c819c8
+199,"Ventral striatal region, unspecified",VSR-u,1076,#dc143c
+200,"Reticular (pre)thalamic nucleus, unspecified",RT-u,1033,#00d9ff
+201,Peripeduncular nucleus,PP,1039,#b7c788
+204,Pregeniculate nucleus,PrG,1081,#ff1900
+205,Dorsal lateral geniculate nucleus,DLG,1095,#ffe200
+206,Lateral habenular nucleus,LHb,1083,#d96c00
+207,Medial habenular nucleus,MHb,1083,#cd0018
+208,Posterior intralaminar nucleus,PIL,1085,#e470d6
+210,"Posterior thalamic nuclear group, triangular part",Po-t,1093,#ffffc8
+211,Parataenial thalamic nucleus,PT,1085,#cd0006
+213,Anterodorsal thalamic nucleus,AD,1085,#830a79
+214,"Anteroventral thalamic nucleus, dorsomedial part",AV-dm,1086,#ef79da
+215,"Anteroventral thalamic nucleus, ventrolateral part",AV-vl,1086,#65238e
+216,Rhomboid thalamic nucleus,Rh,1088,#00ff11
+218,Xiphoid thalamic nucleus,Xi,1088,#23ffec
+219,Reuniens thalamic nucleus,Re,1088,#ffaa00
+221,Ventromedial thalamic nucleus,VM,1090,#00b97e
+222,Submedius thalamic nucleus,SMT,1090,#8200d9
+223,Angular thalamic nucleus,Ang,1090,#8b5d8b
+227,Ventral posteromedial thalamic nucleus,VPM,1091,#ff00fe
+228,"Laterodorsal thalamic nucleus, dorsomedial part",LD-dm,1095,#ff7b00
+229,"Laterodorsal thalamic nucleus, ventrolateral part",LD-vl,1095,#2b991f
+230,Posterior thalamic nucleus,Po,1093,#ffff02
+231,Ventrolateral thalamic nucleus,VL,1090,#aaaaff
+232,"Mediodorsal thalamic nucleus, lateral part",MD-l,1089,#ff557f
+233,"Mediodorsal thalamic nucleus, central part",MD-c,1089,#55aa00
+235,"Zona incerta, dorsal part",ZI-d,1082,#d8bfd9
+236,"Zona incerta, ventral part",ZI-v,1082,#4bc88a
+238,"Zona incerta, A13 dopamine cells",ZI-A13,1082,#c2474f
+239,pretectothalamic lamina,ptl,1006,#db8ff7
+240,"Mediodorsal thalamic nucleus, medial part",MD-m,1089,#aaffff
+242,Paraventricular thalamic nuclei (anterior and posterior),PV,1085,#9c3333
+246,Paracentral thalamic nucleus,PCN,1092,#f0f8ff
+247,Central medial thalamic nucleus,CM,1092,#e0b640
+248,Central lateral thalamic nucleus,CL,1092,#9932cc
+249,"external medullary lamina, unspecified",eml-u,1051,#aaff00
+254,Anteromedial thalamic nucleus,AM,1085,#0055ff
+255,Interanteromedial thalamic nucleus,IAM,1085,#f875de
+257,"Zona incerta, rostral part",ZI-r,1082,#1e90ff
+260,Intermediodorsal thalamic nucleus,IMD,1085,#a0522d
+266,"Ventral posterior nucleus of the thalamus, parvicellular part",VP-pc,1091,#00ff08
+267,Parafascicular thalamic nucleus,PF,1092,#ffefd5
+268,Retroreuniens thalamic nucleus,RRe,1088,#0000cd
+270,superior cerebellar peduncle and prerubral field,scp-pr,1006,#d2b68c
+272,Intergeniculate leaflet,IGL,1081,#000080
+278,Subparafascicular nucleus,SPF,1085,#e9967a
+280,Fields of Forel,FoF,1082,#fffafa
+281,Subgeniculate nucleus,SubG,1081,#9370db
+282,Ethmoid-Limitans nucleus,Eth,1092,#833280
+283,"Lateral posterior thalamic nucleus, lateral part",LP-l,1094,#c7573d
+284,"Zona incerta, A11 dopamine cells",ZI-A11,1082,#ffb6c1
+285,"Lateral posterior thalamic nucleus, mediorostral part",LP-mr,1094,#3cb371
+286,"Lateral posterior thalamic nucleus, mediocaudal part",LP-mc,1094,#ffebcd
+287,"Zona incerta, caudal part",ZI-c,1082,#ffe4c4
+290,intramedullary thalamic area,ima,1006,#9b946f
+291,internal medullary lamina,iml,1006,#ff5c0a
+293,Ventral anterior thalamic nucleus,VA,1090,#ff8800
+294,Ventral posterolateral thalamic nucleus,VPL,1091,#ab563e
+295,"Medial geniculate body, dorsal division",MG-d,1032,#efa300
+297,"Medial geniculate body, medial division",MG-m,1032,#0af4d9
+298,"Medial geniculate body, ventral division",MG-v,1032,#833a1f
+299,"Medial geniculate body, suprageniculate nucleus",MG-sg,1032,#0af496
+400,Ventrolateral orbital area,VLO,1062,#ff0001
+401,Lateral orbital area,LO,1062,#ffaec9
+402,Ventral orbital area,VO,1062,#c8bfe7
+403,Medial orbital area,MO,1062,#3f48cc
+404,Dorsolateral orbital area,DLO,1062,#b97a57
+405,Prelimbic area,PrL,1063,#a349a4
+406,Secondary motor area,M2,1064,#00a2e8
+407,Frontal association area 3,Ma,1064,#880015
+408,Primary motor area,M1,1064,#99d9ea
+409,"Agranular insular cortex, ventral area",AI-v,1060,#ffc90e
+410,Agranular insular cortex dorsal area,AI-d,1060,#ff7f27
+411,Cingulate area 1,Cg1,1018,#008080
+412,Claustrum,CLA,1074,#99d9c8
+413,Infralimbic area,IL,1063,#22b14c
+414,Dysgranular insular cortex,DI,1059,#fff200
+416,Granular insular cortex,GI,1059,#efe4b0
+417,"Primary somatosensory area, forelimb representation",S1-fl,1067,#b90e83
+418,"Primary somatosensory area, dysgranular zone",S1-dz,1067,#ed1c24
+420,"Primary somatosensory area, face representation",S1-f,1067,#ff80c0
+422,Secondary somatosensory area,S2,1066,#c864fa
+423,"Primary somatosensory area, hindlimb representation",S1-hl,1067,#886415
+424,"Agranular insular cortex, posterior area",AI-p,1060,#b5e61d
+425,"Primary somatosensory area, barrel field",S1-bf,1067,#78b14c
+427,Retrosplenial dysgranular area,RSD,1058,#c849a4
+429,"Primary somatosensory area, trunk representation",S1-tr,1067,#e196c9
+430,Retrosplenial granular area,RSG,1058,#1964c8
+432,"Parietal association cortex, lateral area",lPPC,1068,#fff01d
+433,"Parietal association cortex, medial area",mPPC,1068,#6c006c
+436,"Parietal association cortex, posterior area",PtP,1068,#800040
+442,Primary visual area,V1,1070,#543423
+443,"Secondary visual area, lateral part",V2L,1071,#ff6464
+444,Temporal association cortex,TeA,1072,#008000
+448,"Secondary visual area, medial part",V2M,1071,#800064
+500,Endopiriform nucleus,Endo,1074,#010a64
+501,"Amygdaloid area, unspecified",Am-u,1074,#0214c8
+502,Nucleus of the lateral olfactory tract,NLOT,1020,#e6b843
+1000,Brain,Brain,10000,
+1001,White matter,wmt,1000,
+1002,Anterior commissure,ac,1001,
+1003,Hippocampal white matter,hiw,1001,
+1004,Corticofugal pathways,cfp,1001,
+1005,Medial lemniscus,ml,1001,
+1006,Thalamic tracts,tht,1001,
+1007,Facial nerve,7n,1001,
+1008,Optic fiber system and supraoptic decussation,ofs,1001,
+1009,White matter of the tectum,tew,1001,
+1010,Cerebellar and precerebellar white matter,cbt,1001,
+1011,White matter of the brainstem,bsw,1001,
+1012,Lateral lemniscus,ll,1011,
+1013,Gray matter,GM,1000,
+1015,Cerebral cortex,Cx,1053,
+1018,Cingulate cortex,Cg,1057,
+1019,Auditory cortex,Au,1072,
+1020,Olfactory bulb,OB,1053,
+1021,Hippocampal formation,HF,1055,
+1022,Cornu Ammonis,CA,1021,
+1023,Parahippocampal region,PHR,1055,
+1024,Perirhinal cortex,PER,1023,
+1025,Entorhinal cortex,EC,1023,
+1028,Pallidum,PAL,1075,
+1032,Medial geniculate complex of the dorsal thalamus,MG,1084,
+1033,Reticular (pre)thalamic nucleus,RT,1081,
+1034,Hypothalamus,HY,1080,
+1035,Midbrain,MB,1097,
+1036,Tectum,Tc,1035,
+1037,Inferior colliculus,IC,1036,
+1038,Superior colliculus,Su,1036,
+1039,Tegmentum,Tg,1035,
+1043,"Cochlear nucleus, ventral part",VCN,1101,
+1044,"Cochlear nucleus, dorsal part",DCN,1101,
+1045,Superior olivary complex,SO,1101,
+1046,Nuclei of the lateral lemniscus,NLL,1101,
+1047,Cerebellum,Cb,1100,
+1048,Ventricular system,V,1000,
+1049,Inner ear,IE,10000,
+1050,Olfactory white matter,olf,1001,
+1051,External medullary lamina,eml,1006,
+1052,Telencephalon,Tel,1013,
+1053,Laminated pallium,LamP,1052,
+1055,Hippocampal region,HR,1015,
+1056,Piriform cortex,PIR,1015,
+1057,Cingulate region,CgR,1015,
+1058,Retrosplenial cortex,RS,1057,
+1059,Insular region,INS,1015,
+1060,Agranular insular cortex,AI,1059,
+1061,Frontal region,Front,1015,
+1062,Orbitofrontal cortex,Orb,1061,
+1063,Mediofrontal cortex,MFC,1061,
+1064,Motor cortex,M,1061,
+1065,Parietal region,Par,1015,
+1066,Somatosensory cortex,SS,1065,
+1067,Primary somatosensory area,S1,1066,
+1068,Posterior parietal cortex,PPC,1065,
+1069,Occipital region,Oc,1015,
+1070,Visual cortex,Vis,1069,
+1071,Secondary visual area,V2,1070,
+1072,Temporal region,Te,1015,
+1073,Secondary auditory area,Au2,1019,
+1074,Non-laminated pallium,N-LamP,1052,
+1075,Subpallium,SubPAL,1052,
+1076,Striatum,Str,1075,
+1077,Nucleus accumbens,NAc,1076,
+1078,Globus pallidus external,GPe,1028,
+1079,Basal forebrain region,BRF,1075,
+1080,Diencephalon,Dien,1013,
+1081,Prethalamus,Thal-Pre,1080,
+1082,Zona incerta,ZI,1081,
+1083,Epithalamus,Thal-EPI,1080,
+1084,Dorsal thalamus,Thal-D,1080,
+1085,Anterior nuclei of the dorsal thalamus,ANT,1084,
+1086,Anteroventral thalamic nucleus,AV,1085,
+1088,Ventral midline group of the dorsal thalamus,V-MID,1084,
+1089,Mediodorsal nucleus of the dorsal thalamus,MD,1084,
+1090,Ventral nuclei of the dorsal thalamus,VENT,1084,
+1091,Ventral posterior thalamic nucleus,VPN,1090,
+1092,Intralaminar nuclei of the dorsal thalamus,ILM,1084,
+1093,Posterior complex of the dorsal thalamus,PoC,1084,
+1094,Lateral posterior (pulvinar) complex of the dorsal thalamus,LP,1084,
+1095,Laterodorsal thalamic nuclei of the dorsal thalamus,LD,1084,
+1096,Pretectum,PreT,1080,
+1097,Mesencephalon,Mes,1013,
+1098,Substantia nigra,SN,1039,
+1099,Rhombencephalon,Rho,1013,
+1100,Metencephalon,Met,1099,
+1101,Myelencephalon,Myel,1099,
+10000,Root,root,,

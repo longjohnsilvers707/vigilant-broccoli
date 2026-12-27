@@ -1,0 +1,14 @@
+{
+  "atlas": "sigma",
+  "description": "Example region set showing the selector features: groups by name, unions, exclusions, hemispheres, distance from the midline and cuts relative to another structure.",
+  "regions": {
+    "Dorsal hippocampus": {"labels": ["Hippocampal formation"], "z_min": {"mean_of": "Hippocampal formation"}},
+    "Ventral hippocampus": {"labels": ["Hippocampal formation"], "z_max": {"mean_of": "Hippocampal formation"}},
+    "Motor cortex": "Motor cortex",
+    "Somatosensory cortex": "Somatosensory cortex",
+    "Striatum": ["Caudate putamen", "Nucleus accumbens"],
+    "Thalamus": {"labels": ["Dorsal thalamus"], "exclude": ["Medial geniculate complex of the dorsal thalamus"]},
+    "Medial cerebellum": {"labels": ["Cerebellum"], "midline_within": 1.5},
+    "Lateral cerebellum": {"labels": ["Cerebellum"], "midline_beyond": 1.5}
+  }
+}

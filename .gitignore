@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ratmap outputs and scratch
+ratmap_build/
+ratmap_examples/
+out/
+*_slices.*
+*_viewer.html
+*_regions.csv
+
+# Imaging data (bundled atlases are kept explicitly below)
+*.nii
+*.nii.gz
+*.tar.gz
+*.tiff
+*.tif
+!src/ratmap/data/atlases/*/labels.nii.gz

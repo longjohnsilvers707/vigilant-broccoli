@@ -1,0 +1,78 @@
+{
+ "name": "sigma",
+ "title": "SIGMA in vivo rat brain atlas (anatomical)",
+ "species": "Rattus norvegicus",
+ "strain": "Wistar",
+ "modality": "in vivo T2-weighted MRI",
+ "citation": "Barrière DA, Magalhães R, Novais A, et al. The SIGMA rat brain templates and atlases for multimodal MRI data analysis and visualization. Nat Commun 10, 5699 (2019).",
+ "doi": "10.1038/s41467-019-13575-7",
+ "url": "https://www.nitrc.org/projects/sigma_template",
+ "license": "Redistributed with the permission of the SIGMA authors. Cite Barrière et al. 2019 when you use it.",
+ "hierarchy": "Group structure from the Waxholm Space rat atlas v4 (Kleven et al., Nat Methods 2023), whose label ids SIGMA shares.",
+ "brain_exclude": [
+  {
+   "labels": [
+    35,
+    41,
+    45,
+    119,
+    120,
+    121,
+    122
+   ]
+  },
+  {
+   "labels": [
+    76
+   ],
+   "y_min": -7.5
+  }
+ ],
+ "display_ap_min": -15.5,
+ "midline_mm": 0.03941287538848117,
+ "aliases": {
+  "Hippocampus": [
+   "Cornu Ammonis",
+   "Dentate gyrus",
+   "Fasciola cinereum"
+  ],
+  "Cortex": {
+   "labels": [
+    "Cerebral cortex"
+   ],
+   "exclude": [
+    "Hippocampal formation"
+   ]
+  },
+  "Thalamus": "Dorsal thalamus",
+  "Striatum": "Striatum",
+  "Hypothalamus": "Hypothalamus",
+  "Cerebellum": "Cerebellum",
+  "Midbrain": "Mesencephalon",
+  "Brainstem": {
+   "labels": [
+    "Mesencephalon",
+    "Rhombencephalon",
+    "White matter of the brainstem"
+   ],
+   "exclude": [
+    "Cerebellum"
+   ]
+  },
+  "White matter": "White matter",
+  "Corpus callosum": "corpus callosum and associated subcortical white matter",
+  "Ventricles": "Ventricular system",
+  "Olfactory bulb": "Olfactory bulb",
+  "Septum": "Septal region"
+ },
+ "shape": [
+  128,
+  218,
+  128
+ ],
+ "resolution_mm": [
+  0.15,
+  0.15,
+  0.15
+ ]
+}
